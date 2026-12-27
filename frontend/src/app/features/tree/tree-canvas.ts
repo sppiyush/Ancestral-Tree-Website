@@ -17,7 +17,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { select } from 'd3-selection';
 import 'd3-transition';
 import { ZoomTransform, zoom, zoomIdentity } from 'd3-zoom';
-import { Motif, MotifName } from '../../shared/motif';
+import { Motif, motifFor } from '../../shared/motif';
 import { CARD, Card, Drop, FamilyLines, Segment, TreeLayout } from './layout/types';
 
 export interface CardText {
@@ -29,7 +29,6 @@ export interface CardText {
   photo: string | null;
 }
 
-const MOTIFS: MotifName[] = ['lotus', 'fish', 'bird', 'bamboo'];
 const MARGIN = 28;
 /** Below this size names cannot be read, so cards are drawn without them. */
 const READABLE = 0.28;
@@ -179,6 +178,7 @@ export class TreeCanvas {
   private readonly svg = viewChild.required<ElementRef<SVGSVGElement>>('svg');
   private readonly focused = signal<number | null>(null);
   protected readonly size = CARD;
+  protected readonly motif = motifFor;
   protected readonly transform = signal<ZoomTransform>(zoomIdentity);
   private readonly screen = signal({ width: 0, height: 0 });
   private placed = false;
@@ -381,10 +381,6 @@ export class TreeCanvas {
     const still = !animate || matchMedia('(prefers-reduced-motion: reduce)').matches;
     svg.interrupt();
     action(still ? svg : svg.transition().duration(350));
-  }
-
-  protected motif(id: number): MotifName {
-    return MOTIFS[id % MOTIFS.length];
   }
 
   protected path(segments: Segment[]): string {

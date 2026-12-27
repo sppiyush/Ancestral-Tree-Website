@@ -6,6 +6,7 @@ import { lifeSpan } from '../family/family';
 import { FamilyStore } from '../family/family-store';
 import { PeopleList } from '../family/people-list';
 import { PersonPage } from '../family/person-page';
+import { TreeExport } from './export/tree-export';
 import { collapse } from './layout/collapse';
 import { layoutTree } from './layout/layout';
 import { CARD, Drop, FamilyInput } from './layout/types';
@@ -18,7 +19,7 @@ const MAX_MATCHES = 8;
 /** The family as a drawing with a panel for the chosen person, or as a list. */
 @Component({
   selector: 'app-tree-page',
-  imports: [PeopleList, PersonPage, RouterLink, TranslocoPipe, TreeCanvas],
+  imports: [PeopleList, PersonPage, RouterLink, TranslocoPipe, TreeCanvas, TreeExport],
   template: `
     @if (!store.graph().people.length) {
       <app-people-list [treeId]="treeId()" />
@@ -27,6 +28,9 @@ const MAX_MATCHES = 8;
         <nav [attr.aria-label]="'treeView.views' | transloco">
           <a [routerLink]="[]" [attr.aria-current]="showList() ? null : 'page'">{{ 'treeView.tree' | transloco }}</a>
           <a [routerLink]="[]" [queryParams]="{ view: 'list' }" [attr.aria-current]="showList() ? 'page' : null">{{ 'treeView.list' | transloco }}</a>
+          @if (!showList()) {
+            <app-tree-export [layout]="layout()" [texts]="texts()" [kind]="kind" [hidden]="view().hidden" />
+          }
         </nav>
         @if (!showList()) {
           <form class="search" role="search" (submit)="$event.preventDefault(); matches()[0] && jumpTo(matches()[0].id)" (keydown.escape)="query.set('')">

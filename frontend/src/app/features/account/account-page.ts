@@ -8,6 +8,7 @@ import { AuthService } from '../../core/auth';
 import { Field } from '../../shared/field';
 import { Notice } from '../../shared/notice';
 import { SaveFlow } from '../../shared/save-flow';
+import { saveFile } from '../../shared/save-file';
 import { Submission } from '../../shared/submission';
 
 @Component({
@@ -73,11 +74,7 @@ export class AccountPage {
   protected download(): Promise<void> {
     return this.exporting.run(null, null, async () => {
       const file = await firstValueFrom(this.http.get('/api/account/export', { responseType: 'blob' }));
-      const link = this.document.createElement('a');
-      link.href = URL.createObjectURL(file);
-      link.download = 'bihar-family-tree.zip';
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+      saveFile(this.document, file, 'bihar-family-tree.zip');
     });
   }
 
