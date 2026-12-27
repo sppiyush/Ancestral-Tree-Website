@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests',
+  globalSetup: './setup.ts',
   fullyParallel: true,
   workers: 4,
   reporter: 'list',
