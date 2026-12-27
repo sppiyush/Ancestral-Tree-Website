@@ -45,7 +45,7 @@ export const routes: Routes = [
     title: 'titles.tree',
     loadComponent: () => import('./features/family/tree-shell').then((m) => m.TreeShell),
     children: [
-      { path: '', loadComponent: () => import('./features/family/people-list').then((m) => m.PeopleList) },
+      { path: '', loadComponent: () => import('./features/tree/tree-page').then((m) => m.TreePage) },
       { path: 'edit', loadComponent: () => import('./features/trees/tree-form').then((m) => m.TreeForm) },
       { path: 'people/new', loadComponent: () => import('./features/family/add-person').then((m) => m.AddPerson) },
       { path: 'people/:personId', loadComponent: () => import('./features/family/person-page').then((m) => m.PersonPage) },

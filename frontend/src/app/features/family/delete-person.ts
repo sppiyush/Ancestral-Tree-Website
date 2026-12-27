@@ -5,6 +5,7 @@ import { SaveFlow } from '../../shared/save-flow';
 import { SaveProblems } from '../../shared/save-problems';
 import { PersonDetails, UNKNOWN_DATE } from './family';
 import { DeletionImpact, FamilyStore } from './family-store';
+import { personUrl } from './person-url';
 
 /** Shows who is affected before anything is deleted, and offers to keep the family joined. */
 @Component({
@@ -34,7 +35,7 @@ import { DeletionImpact, FamilyStore } from './family-store';
         <p>{{ 'deletePerson.permanent' | transloco }}</p>
         <div class="actions">
           <button type="button" class="button button--plain" (click)="remove()">{{ 'deletePerson.submit' | transloco }}</button>
-          <a [routerLink]="['/trees', treeId(), 'people', person.id]">{{ 'common.cancel' | transloco }}</a>
+          <a [routerLink]="back()">{{ 'common.cancel' | transloco }}</a>
         </div>
       }
       <app-save-problems [flow]="flow" />
@@ -44,10 +45,12 @@ import { DeletionImpact, FamilyStore } from './family-store';
 export class DeletePerson implements OnInit {
   readonly treeId = input.required<string>();
   readonly personId = input.required<string>();
+  readonly from = input<string>();
   protected readonly store = inject(FamilyStore);
   private readonly router = inject(Router);
   protected readonly groups = ['parents', 'partners', 'children'] as const;
   protected readonly flow = new SaveFlow();
+  protected readonly back = computed(() => personUrl(this.router, this.treeId(), Number(this.personId()), this.from()));
   protected readonly impact = signal<DeletionImpact | null>(null);
   protected readonly person = computed(() => this.store.index().person(Number(this.personId())));
 
@@ -58,7 +61,7 @@ export class DeletePerson implements OnInit {
   protected remove(): Promise<void> {
     return this.flow.run(null, null, async () => {
       await this.store.deletePerson(this.person()!);
-      await this.router.navigate(['/trees', this.treeId()]);
+      await this.router.navigate(['/trees', this.treeId()], { queryParams: { view: this.from() === 'tree' ? null : 'list' } });
     });
   }
 
@@ -71,7 +74,7 @@ export class DeletePerson implements OnInit {
         deathPlace: null, lifeStatus: 'UNKNOWN', occupation: null, biography: null, gotra: null,
       };
       await this.store.updatePerson(person, blank, accepted);
-      await this.router.navigate(['/trees', this.treeId(), 'people', person.id]);
+      await this.router.navigateByUrl(this.back());
     });
   }
 }

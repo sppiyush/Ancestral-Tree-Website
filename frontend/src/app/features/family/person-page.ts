@@ -1,10 +1,11 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink, UrlTree } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LanguageService } from '../../core/language';
 import { Person, dateText, lifeSpan } from './family';
 import { FamilyStore } from './family-store';
 import { LinkEditor } from './link-editor';
+import { personUrl } from './person-url';
 
 @Component({
   selector: 'app-person-page',
@@ -12,15 +13,30 @@ import { LinkEditor } from './link-editor';
   template: `
     @if (person(); as person) {
       <div class="title">
-        <h1>{{ store.name(person) }}</h1>
+        @if (inTree()) {
+          <h2>{{ store.name(person) }}</h2>
+        } @else {
+          <h1>{{ store.name(person) }}</h1>
+        }
         @if (span()) {
           <p class="span">{{ span() }}</p>
         }
         <div class="actions">
-          <a [routerLink]="link(person, 'edit')">{{ 'person.edit' | transloco }}</a>
-          <a [routerLink]="link(person, 'delete')">{{ 'person.delete' | transloco }}</a>
+          <a [routerLink]="url(person, 'edit')">{{ 'person.edit' | transloco }}</a>
+          <a [routerLink]="url(person, 'delete')">{{ 'person.delete' | transloco }}</a>
         </div>
       </div>
+
+      <section>
+        <div class="add" role="group" [attr.aria-label]="'person.addRelative' | transloco">
+          @for (kind of ['parent', 'partner', 'child', 'sibling']; track kind) {
+            <a class="button button--plain" [routerLink]="['/trees', treeId(), 'people', 'new']" [queryParams]="{ relation: kind, to: person.id, from: from() }">{{ 'person.add.' + kind | transloco }}</a>
+          }
+        </div>
+        @if (store.graph().people.length > 1) {
+          <p><a [routerLink]="url(person, 'connect')">{{ 'person.connect' | transloco }}</a></p>
+        }
+      </section>
 
       <section class="family">
         <h2>{{ 'person.family' | transloco }}</h2>
@@ -30,7 +46,7 @@ import { LinkEditor } from './link-editor';
             @for (parent of parents(); track parent.link.id) {
               <li>
                 <div class="row">
-                  <a [routerLink]="link(parent.person)">{{ store.name(parent.person) }}</a>
+                  <a [routerLink]="url(parent.person)">{{ store.name(parent.person) }}</a>
                   <span class="note">{{ years(parent.person) }}</span>
                   @if (parent.link.type !== 'BIOLOGICAL') {
                     <span class="note">{{ 'person.parentNotes.' + parent.link.type | transloco }}</span>
@@ -53,7 +69,7 @@ import { LinkEditor } from './link-editor';
               <li>
                 <div class="row">
                   @if (couple.partner) {
-                    <a [routerLink]="link(couple.partner)">{{ store.name(couple.partner) }}</a>
+                    <a [routerLink]="url(couple.partner)">{{ store.name(couple.partner) }}</a>
                     <span class="note">{{ years(couple.partner) }}</span>
                   } @else {
                     <span>{{ 'person.partnerNotKnown' | transloco }}</span>
@@ -81,7 +97,7 @@ import { LinkEditor } from './link-editor';
             @for (child of children(); track child.link.id) {
               <li>
                 <div class="row">
-                  <a [routerLink]="link(child.person)">{{ store.name(child.person) }}</a>
+                  <a [routerLink]="url(child.person)">{{ store.name(child.person) }}</a>
                   <span class="note">{{ years(child.person) }}</span>
                   @if (child.link.type !== 'BIOLOGICAL') {
                     <span class="note">{{ 'person.childNotes.' + child.link.type | transloco }}</span>
@@ -101,20 +117,12 @@ import { LinkEditor } from './link-editor';
           <h3>{{ 'person.siblings' | transloco }}</h3>
           <ul>
             @for (sibling of siblings(); track sibling.id) {
-              <li><div class="row"><a [routerLink]="link(sibling)">{{ store.name(sibling) }}</a> <span class="note">{{ years(sibling) }}</span></div></li>
+              <li><div class="row"><a [routerLink]="url(sibling)">{{ store.name(sibling) }}</a> <span class="note">{{ years(sibling) }}</span></div></li>
             }
           </ul>
         }
         @if (!parents().length && !partners().length && !children().length) {
           <p>{{ 'person.noFamily' | transloco }}</p>
-        }
-        <div class="add" role="group" [attr.aria-label]="'person.addRelative' | transloco">
-          @for (kind of ['parent', 'partner', 'child', 'sibling']; track kind) {
-            <a class="button button--plain" [routerLink]="['/trees', treeId(), 'people', 'new']" [queryParams]="{ relation: kind, to: person.id }">{{ 'person.add.' + kind | transloco }}</a>
-          }
-        </div>
-        @if (store.graph().people.length > 1) {
-          <p><a [routerLink]="link(person, 'connect')">{{ 'person.connect' | transloco }}</a></p>
         }
       </section>
 
@@ -138,7 +146,7 @@ import { LinkEditor } from './link-editor';
   `,
   styles: `
     :host { display: grid; gap: var(--space-6); max-width: 46rem; }
-    h1, a, dd, .biography { overflow-wrap: anywhere; }
+    h1, h2, a, dd, .biography { overflow-wrap: anywhere; }
     .title { display: grid; gap: var(--space-2); }
     .span { font-size: 1.2rem; }
     .actions { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
@@ -153,7 +161,7 @@ import { LinkEditor } from './link-editor';
     .row button { margin-left: auto; }
     .note { color: var(--kajal-soft); }
     app-link-editor { padding-block: var(--space-3) var(--space-5); }
-    .add { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--space-3); margin-top: var(--space-4); }
+    .add { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: var(--space-3); }
     dl { display: grid; gap: var(--space-3); margin: 0; }
     dl div { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr; gap: var(--space-4); }
     dt { color: var(--kajal-soft); }
@@ -164,10 +172,14 @@ import { LinkEditor } from './link-editor';
 export class PersonPage {
   readonly treeId = input.required<string>();
   readonly personId = input.required<string>();
+  /** Shown in the panel beside the drawing, where links stay in the tree. */
+  readonly inTree = input(false);
   protected readonly store = inject(FamilyStore);
+  private readonly router = inject(Router);
   private readonly language = inject(LanguageService);
   protected readonly editing = signal<string | null>(null);
 
+  protected readonly from = computed(() => (this.inTree() ? 'tree' : undefined));
   private readonly id = computed(() => Number(this.personId()));
   protected readonly person = computed(() => this.store.index().person(this.id()));
   protected readonly parents = computed(() => this.store.index().parents(this.id()));
@@ -207,8 +219,11 @@ export class PersonPage {
     this.editing.update((open) => (open === key ? null : key));
   }
 
-  protected link(person: Person, page?: string): (string | number)[] {
-    return ['/trees', this.treeId(), 'people', person.id, ...(page ? [page] : [])];
+  protected url(person: Person, page?: string): UrlTree {
+    if (page) {
+      return this.router.createUrlTree(['/trees', this.treeId(), 'people', person.id, page], { queryParams: { from: this.from() } });
+    }
+    return personUrl(this.router, this.treeId(), person.id, this.from());
   }
 
   protected years(person: Person): string | null {

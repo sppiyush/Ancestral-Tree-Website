@@ -10,6 +10,7 @@ import { SaveFlow } from '../../shared/save-flow';
 import { SaveProblems } from '../../shared/save-problems';
 import { ParentType, byBirth, lifeSpan } from './family';
 import { FamilyStore } from './family-store';
+import { personUrl } from './person-url';
 
 /** Relates two people who are both in the tree already, such as cousins who marry. */
 @Component({
@@ -28,7 +29,7 @@ import { FamilyStore } from './family-store';
         <app-save-problems [flow]="flow" />
         <div class="actions">
           <button class="button" [attr.aria-disabled]="flow.busy()">{{ 'connect.submit' | transloco }}</button>
-          <a [routerLink]="['/trees', treeId(), 'people', person.id]">{{ 'common.cancel' | transloco }}</a>
+          <a [routerLink]="back()">{{ 'common.cancel' | transloco }}</a>
         </div>
       </form>
     }
@@ -37,11 +38,13 @@ import { FamilyStore } from './family-store';
 export class ConnectPerson {
   readonly treeId = input.required<string>();
   readonly personId = input.required<string>();
+  readonly from = input<string>();
   protected readonly store = inject(FamilyStore);
   private readonly router = inject(Router);
   private readonly language = inject(LanguageService);
   private readonly forms = inject(NonNullableFormBuilder);
   protected readonly flow = new SaveFlow();
+  protected readonly back = computed(() => personUrl(this.router, this.treeId(), Number(this.personId()), this.from()));
   protected readonly other = this.forms.control('');
   protected readonly kind = this.forms.control('PARTNER');
   protected readonly type = this.forms.control<string>('BIOLOGICAL');
@@ -83,7 +86,7 @@ export class ConnectPerson {
       } else {
         await this.store.addParentLink(me, other, type, accepted);
       }
-      await this.router.navigate(['/trees', this.treeId(), 'people', me]);
+      await this.router.navigateByUrl(this.back());
     });
   }
 }

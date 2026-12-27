@@ -247,7 +247,7 @@ All paths start with `/api`. Errors use the standard problem format (RFC 9457) w
 | Register, verify email, log in, reset password | `/register`, `/verify-email`, `/login`, `/reset-password` | Signed out | 1 |
 | My trees | `/trees` | Signed in | 2 |
 | District picker and new tree | `/trees/new` | Signed in | 2 |
-| Tree, with list view | `/trees/:id`, `?view=list` | By visibility | list in 2, drawing in 3 |
+| Tree, with list view | `/trees/:id`, `?view=list`, `?person=` | By visibility | list in 2, drawing in 3 |
 | Tree details, and deleting a tree | `/trees/:id/edit` | Owner | 2 |
 | Add or edit person | `/trees/:id/people/new`, `/trees/:id/people/:personId/edit` | Owner | 2 |
 | Connect two people already in the tree; delete a person | `/trees/:id/people/:personId/connect`, `/delete` | Owner | 2 |
@@ -276,21 +276,21 @@ This comparison is from documentation and package details. We have not tested th
 
 How ours works, each step a pure function:
 
-1. **Generations.** Partners share a row, and children sit below both parents.
-2. **Family blocks.** Group each person with their partners in marriage order.
-3. **Order.** Sort each row to reduce crossings, keeping siblings in birth order where possible.
-4. **Position.** Centre children under parents, then push overlapping branches apart.
-5. **Lines.** Give each family its own horizontal lane so lines from different families never merge.
+1. **Families** (`families.ts`). A child hangs from a couple only if both partners are recorded as its parents.
+2. **Generations** (`rows.ts`). Partners share a row, and children sit below both parents.
+3. **Order and position** (`arrange.ts`). Partners stand side by side, with someone who married twice between both. Rows are sorted to reduce crossings, keeping siblings in birth order where possible, then children are centred under parents.
+4. **Lines** (`route.ts`). Each family gets its own horizontal lane, so lines from different families may cross but never merge.
+5. **Collapsing** (`collapse.ts`) removes descendants, and relatives connected only through them, before the layout runs.
 
 Difficult cases:
 
 - **Cousins who marry:** both keep their own parents, and their marriage line runs in its own lane if they are not adjacent.
-- **Partners from different generations** (such as an uncle and niece): they cannot share a row honestly, so the marriage line runs between rows.
+- **Partners from different generations** (such as an uncle and niece): they cannot share a row honestly, so each stays in their own generation and the line passes through a gap left between cards.
 - **Adopted and step children:** a dashed line plus a text label, not colour alone.
 
-Tests check that no cards overlap, every relationship has exactly one line, the same input always gives the same picture, and 500 people are laid out in under 100 ms on a development machine.
+Tests check that no cards overlap, every relationship has exactly one line, the same input always gives the same picture, and 500 people are laid out in under 100 ms on a development machine (measured: about 25 ms). A browser test also checks that moving a 500-person tree stays smooth.
 
-**Drawing.** Cards and lines are all SVG, which lets us export exactly what is on screen. Only cards in view are drawn. PNG export redraws the full tree with fonts and photos embedded. PDF uses that image across one or more pages, because common browser PDF libraries do not shape Hindi text reliably. Very large trees may exceed phone canvas limits, so export draws in tiles.
+**Drawing.** Cards and lines are all SVG, which lets us export exactly what is on screen. Only cards in view are drawn. Names are left out when zoomed too far out to read them. The chosen person is in the address (`?person=`), so the back button closes the panel. PNG export redraws the full tree with fonts and photos embedded. PDF uses that image across one or more pages, because common browser PDF libraries do not shape Hindi text reliably. Very large trees may exceed phone canvas limits, so export draws in tiles.
 
 **Safeguard:** Phase 3 starts with the layout and its tests, using the seed family and a generated 500-person tree, before any visual work.
 

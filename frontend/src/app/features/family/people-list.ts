@@ -12,7 +12,7 @@ import { FamilyStore } from './family-store';
     @if (!store.graph().people.length) {
       <h1>{{ 'people.emptyTitle' | transloco }}</h1>
       <p>{{ 'people.emptyText' | transloco }}</p>
-      <p><a class="button" routerLink="people/new">{{ 'people.addFirst' | transloco }}</a></p>
+      <p><a class="button" routerLink="people/new" [queryParams]="{ from: 'tree' }">{{ 'people.addFirst' | transloco }}</a></p>
     } @else {
       <h1>{{ 'people.heading' | transloco }}</h1>
       <div class="top">
