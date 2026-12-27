@@ -1,11 +1,12 @@
 package in.bihartree;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
 import jakarta.servlet.http.Cookie;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
@@ -27,8 +28,12 @@ public class Browser {
 		return send(get(path));
 	}
 
-	public MockHttpServletResponse submit(String path, Map<String, String> body) throws Exception {
-		MockHttpServletRequestBuilder request = post(path).contentType(MediaType.APPLICATION_JSON)
+	public MockHttpServletResponse submit(String path, Object body) throws Exception {
+		return submit(HttpMethod.POST, path, body);
+	}
+
+	public MockHttpServletResponse submit(HttpMethod method, String path, Object body) throws Exception {
+		MockHttpServletRequestBuilder request = request(method, path).contentType(MediaType.APPLICATION_JSON)
 				.content(JsonMapper.shared().writeValueAsString(body));
 		if (cookies.containsKey("XSRF-TOKEN")) {
 			request.header("X-XSRF-TOKEN", cookies.get("XSRF-TOKEN").getValue());

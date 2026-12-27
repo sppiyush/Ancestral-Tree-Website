@@ -1,0 +1,117 @@
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
+import { Observable, firstValueFrom } from 'rxjs';
+import { LanguageService } from '../../core/language';
+import {
+  FamilyIndex,
+  Graph,
+  ParentLink,
+  ParentType,
+  Partnership,
+  PartnershipDetails,
+  Person,
+  PersonDetails,
+  Relation,
+  Tree,
+  nameOf,
+} from './family';
+
+export interface DeletionImpact {
+  parents: { id: number; name: string | null }[];
+  partners: { id: number; name: string | null }[];
+  children: { id: number; name: string | null }[];
+  splitsFamily: boolean;
+}
+
+/** The tree being viewed. Each change saves, then loads the family again so every page agrees. */
+@Injectable()
+export class FamilyStore {
+  private readonly http = inject(HttpClient);
+  private readonly transloco = inject(TranslocoService);
+  private readonly language = inject(LanguageService);
+  private treeId = 0;
+
+  readonly tree = signal<Tree | null>(null);
+  readonly graph = signal<Graph>({ people: [], partnerships: [], parentLinks: [] });
+  readonly index = computed(() => new FamilyIndex(this.graph()));
+  readonly failure = signal<'missing' | 'error' | null>(null);
+
+  async open(treeId: number): Promise<void> {
+    this.treeId = treeId;
+    this.tree.set(null);
+    await this.refresh();
+  }
+
+  async refresh(): Promise<void> {
+    this.failure.set(null);
+    try {
+      const [tree, graph] = await Promise.all([
+        firstValueFrom(this.http.get<Tree>(`/api/trees/${this.treeId}`)),
+        firstValueFrom(this.http.get<Graph>(`/api/trees/${this.treeId}/graph`)),
+      ]);
+      this.graph.set(graph);
+      this.tree.set(tree);
+    } catch (error) {
+      const status = error instanceof HttpErrorResponse ? error.status : 0;
+      this.tree.set(null);
+      this.failure.set(status === 404 || status === 400 ? 'missing' : 'error');
+    }
+  }
+
+  /** The words shown for a person everywhere, in the reader's language. */
+  name(person: Person | null | undefined): string {
+    const name = person ? nameOf(person.details, this.language.current()) : null;
+    return name ?? this.transloco.translate('person.nameNotKnown', {}, this.language.current());
+  }
+
+  addPerson(details: PersonDetails, relation: Relation | null, acceptedWarnings: string[]): Promise<Person> {
+    return this.save(this.http.post<Person>(`/api/trees/${this.treeId}/people`, { details, relation, acceptedWarnings }));
+  }
+
+  updatePerson(person: Person, details: PersonDetails, acceptedWarnings: string[]): Promise<Person> {
+    return this.save(this.http.put<Person>(`/api/people/${person.id}`, { version: person.version, details, acceptedWarnings }));
+  }
+
+  deletionImpact(id: number): Promise<DeletionImpact> {
+    return firstValueFrom(this.http.get<DeletionImpact>(`/api/people/${id}/deletion-impact`));
+  }
+
+  deletePerson(person: Person): Promise<unknown> {
+    return this.save(this.http.delete(`/api/people/${person.id}`, { params: { version: person.version } }));
+  }
+
+  addPartnership(partner1Id: number, partner2Id: number, acceptedWarnings: string[]): Promise<Partnership> {
+    return this.save(
+      this.http.post<Partnership>(`/api/trees/${this.treeId}/partnerships`, { partner1Id, partner2Id, acceptedWarnings }),
+    );
+  }
+
+  updatePartnership(partnership: Partnership, details: PartnershipDetails, acceptedWarnings: string[]): Promise<Partnership> {
+    const body = { version: partnership.version, details, acceptedWarnings };
+    return this.save(this.http.put<Partnership>(`/api/partnerships/${partnership.id}`, body));
+  }
+
+  deletePartnership(id: number): Promise<unknown> {
+    return this.save(this.http.delete(`/api/partnerships/${id}`));
+  }
+
+  addParentLink(parentId: number, childId: number, type: ParentType, acceptedWarnings: string[]): Promise<ParentLink> {
+    const body = { parentId, childId, type, acceptedWarnings };
+    return this.save(this.http.post<ParentLink>(`/api/trees/${this.treeId}/parent-links`, body));
+  }
+
+  updateParentLink(id: number, type: ParentType, acceptedWarnings: string[]): Promise<ParentLink> {
+    return this.save(this.http.put<ParentLink>(`/api/parent-links/${id}`, { type, acceptedWarnings }));
+  }
+
+  deleteParentLink(id: number): Promise<unknown> {
+    return this.save(this.http.delete(`/api/parent-links/${id}`));
+  }
+
+  private async save<T>(request: Observable<T>): Promise<T> {
+    const result = await firstValueFrom(request);
+    await this.refresh();
+    return result;
+  }
+}

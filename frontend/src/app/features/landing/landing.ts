@@ -1,17 +1,9 @@
-import { httpResource } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AuthService } from '../../core/auth';
-import { LanguageService } from '../../core/language';
+import { Districts } from '../trees/districts';
 import { SampleTree } from './sample-tree';
-
-interface District {
-  id: number;
-  slug: string;
-  nameEn: string;
-  nameHi: string;
-}
 
 @Component({
   selector: 'app-landing',
@@ -42,17 +34,17 @@ interface District {
       }
     </section>
 
-    <section class="districts" [attr.aria-busy]="districts.isLoading()">
+    <section class="districts" [attr.aria-busy]="districts.all.isLoading()">
       <h2>{{ 'landing.districtsTitle' | transloco }}</h2>
-      @if (districts.error()) {
+      @if (districts.all.error()) {
         <p role="alert">
           {{ 'landing.districtsError' | transloco }}
-          <button type="button" class="link-button" (click)="districts.reload()">{{ 'landing.retry' | transloco }}</button>
+          <button type="button" class="link-button" (click)="districts.all.reload()">{{ 'landing.retry' | transloco }}</button>
         </p>
       } @else {
         <ul>
-          @for (district of districts.value(); track district.id) {
-            <li>{{ language.current() === 'hi' ? district.nameHi : district.nameEn }}</li>
+          @for (district of districts.all.value(); track district.id) {
+            <li>{{ districts.label(district) }}</li>
           }
         </ul>
       }
@@ -80,6 +72,5 @@ interface District {
 })
 export class Landing {
   protected readonly auth = inject(AuthService);
-  protected readonly language = inject(LanguageService);
-  protected readonly districts = httpResource<District[]>(() => '/api/districts');
+  protected readonly districts = inject(Districts);
 }
