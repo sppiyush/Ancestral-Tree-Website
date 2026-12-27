@@ -4,8 +4,9 @@ A website where families from Bihar's 38 districts record their ancestral tree a
 
 - `PROMPT.md`: product brief. It decides what we build.
 - `docs/PLAN.md`: schema, API, pages, layout approach, risks. Update it when a decision changes.
+- `docs/DEPLOYMENT.md`: running the real website, backups and restore.
 
-**Status: Phases 1 to 4 approved. Phase 5 in progress.** Work one phase at a time and stop for approval after each. Update this line when a phase is approved.
+**Status: Phases 1 to 5 approved. Phase 6 in progress.** Work one phase at a time and stop for approval after each. Update this line when a phase is approved.
 
 ## Stack
 
@@ -19,7 +20,9 @@ frontend/   Angular: src/app/{core,shared,features}; tree layout in features/tre
 e2e/        Playwright tests
 docs/       Plan and guides
 scripts/    start.sh runs everything for development
-compose.yaml, .env.example
+deploy/     Caddyfile for the real website
+compose.yaml, .env.example                       development
+compose.prod.yaml, .env.production.example       the real website, through scripts/prod.sh
 ```
 
 ## Commands
@@ -65,5 +68,7 @@ Project MySQL uses port **3307**. A separate MySQL 8.0 service runs on this comp
 - All visible text goes through Transloco keys, in English and Hindi. Mark Hindi `needs review` until a native speaker checks it.
 - Use design tokens, not raw colours. Haldi yellow is never used for text or icons on a light background.
 - Secrets come from environment variables. Commit `.env.example`, never `.env`.
+- Tree export draws on a canvas in `features/tree/export`. When a card or line changes in `tree-canvas.ts`, change `draw.ts` to match.
+- The real website has a strict content policy in `deploy/Caddyfile`: no inline scripts and nothing loaded from other sites.
 - Make small commits with clear messages. Leave no stubs that look finished.
 - Do not add features beyond the brief; suggest them at the end of a phase.

@@ -64,6 +64,10 @@ Decisions made in Phase 5:
 - Closing a removal request erases its message and email address.
 - The first admin is the confirmed account whose address is in `ADMIN_EMAIL`.
 
+### Production
+
+One server runs three containers from `compose.prod.yaml`: Caddy (website files, HTTPS, security headers, passes `/api` on), the backend with the `prod` profile, and MySQL with no public port. Caddy replaces any forwarded address a visitor sends, so limits on attempts cannot be dodged that way. See `docs/DEPLOYMENT.md`.
+
 ## 3. Schema
 
 ```mermaid
@@ -305,7 +309,9 @@ Difficult cases:
 
 Tests check that no cards overlap, every relationship has exactly one line, the same input always gives the same picture, and 500 people are laid out in under 100 ms on a development machine (measured: about 25 ms). A browser test also checks that moving a 500-person tree stays smooth.
 
-**Drawing.** Cards and lines are all SVG, which lets us export exactly what is on screen. Only cards in view are drawn. Names are left out when zoomed too far out to read them. The chosen person is in the address (`?person=`), so the back button closes the panel. PNG export redraws the full tree with fonts and photos embedded. PDF uses that image across one or more pages, because common browser PDF libraries do not shape Hindi text reliably. Very large trees may exceed phone canvas limits, so export draws in tiles.
+**Drawing.** Cards and lines are all SVG. Only cards in view are drawn. Names are left out when zoomed too far out to read them. The chosen person is in the address (`?person=`), so the back button closes the panel. 
+
+**Export.** The full tree, without hidden branches, is redrawn on a canvas in `features/tree/export`, so the browser shapes Hindi text. The PNG is one picture, made smaller if needed to stay under 16 million pixels. The PDF is written by our own small code: one JPEG for each A4 page, with cards kept readable and an overlap between pages so that a large tree can be joined.
 
 **Safeguard:** Phase 3 starts with the layout and its tests, using the seed family and a generated 500-person tree, before any visual work.
 
@@ -335,7 +341,7 @@ Measured contrast on rice white `#F7F8F4` (AA needs 4.5 for text, 3 for icons an
 | Moderators approve without evidence | See question 3 |
 | Indian data protection law (DPDP Act and Rules) | Sources report that most duties start in **mid-May 2027**, including children's consent. Get legal advice before public launch, especially about photos of living children |
 | Harmful image uploads | Limit file size and pixel count, check content, re-encode, and store outside the web folder |
-| Losing irreplaceable photos | The Phase 6 deployment guide covers database and photo backups, with a restore test |
+| Losing irreplaceable photos | `docs/DEPLOYMENT.md` covers database and photo backups. `scripts/backup.sh` and `scripts/restore.sh` were tested by wiping a test site and restoring it |
 
 ## 9. Questions for the owner (answered: recommendations accepted)
 
