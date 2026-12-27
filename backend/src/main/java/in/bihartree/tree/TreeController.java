@@ -9,6 +9,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Clock;
 import java.util.List;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -44,15 +45,17 @@ public class TreeController {
 	private final TreeAccess access;
 	private final DistrictRepository districts;
 	private final AuditLog audit;
+	private final ApplicationEventPublisher events;
 	private final JdbcClient db;
 	private final Clock clock;
 
 	TreeController(FamilyTreeRepository trees, TreeAccess access, DistrictRepository districts, AuditLog audit,
-			JdbcClient db, Clock clock) {
+			ApplicationEventPublisher events, JdbcClient db, Clock clock) {
 		this.trees = trees;
 		this.access = access;
 		this.districts = districts;
 		this.audit = audit;
+		this.events = events;
 		this.db = db;
 		this.clock = clock;
 	}
@@ -98,6 +101,7 @@ public class TreeController {
 	@Transactional
 	void delete(@PathVariable long id, @AuthenticationPrincipal CurrentUser user) {
 		FamilyTree tree = access.lockForChange(id, user.id());
+		events.publishEvent(new TreeDeleted(id));
 		for (String table : List.of("parent_child", "partnership", "person")) {
 			db.sql("DELETE FROM " + table + " WHERE tree_id = ?").param(id).update();
 		}

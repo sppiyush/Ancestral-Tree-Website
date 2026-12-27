@@ -23,15 +23,15 @@ public record PartialDate(Integer year, Integer month, Integer day,
 	/** How far off "about 1920" could be before we call something impossible. */
 	private static final int APPROXIMATE_YEARS = 10;
 
-	static PartialDate orUnknown(PartialDate date) {
+	public static PartialDate orUnknown(PartialDate date) {
 		return date == null || date.precision == null ? UNKNOWN : date;
 	}
 
-	boolean known() {
+	public boolean known() {
 		return precision != Precision.UNKNOWN;
 	}
 
-	boolean wellFormed() {
+	public boolean wellFormed() {
 		if (!known()) {
 			return year == null && month == null && day == null;
 		}
@@ -49,7 +49,7 @@ public record PartialDate(Integer year, Integer month, Integer day,
 	}
 
 	/** The first day this could be, or null when unknown. */
-	LocalDate earliest() {
+	public LocalDate earliest() {
 		return switch (precision) {
 			case UNKNOWN -> null;
 			case APPROXIMATE -> LocalDate.of(year - APPROXIMATE_YEARS, 1, 1);
@@ -69,7 +69,7 @@ public record PartialDate(Integer year, Integer month, Integer day,
 	}
 
 	/** True only when no reading of the two dates could put this one on or after the other. */
-	boolean certainlyBefore(PartialDate other) {
+	public boolean certainlyBefore(PartialDate other) {
 		return known() && other.known() && latest().isBefore(other.earliest());
 	}
 }

@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Version;
+import org.hibernate.annotations.Formula;
 
 @Entity
 class Person {
@@ -16,6 +17,9 @@ class Person {
 	private Long treeId;
 	@Embedded
 	private PersonDetails details;
+	/** The photo shown on their card, if there is one. */
+	@Formula("(select p.id from photo p where p.person_id = id and p.is_profile = 1)")
+	private Long photoId;
 	@Version
 	private int version;
 
@@ -37,6 +41,10 @@ class Person {
 
 	PersonDetails getDetails() {
 		return details;
+	}
+
+	Long getPhotoId() {
+		return photoId;
 	}
 
 	int getVersion() {

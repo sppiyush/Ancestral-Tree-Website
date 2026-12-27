@@ -22,6 +22,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -54,7 +55,8 @@ class FamilyService {
 	record Relative(long id, String name) {
 	}
 
-	record DeletionImpact(List<Relative> parents, List<Relative> partners, List<Relative> children, boolean splitsFamily) {
+	record DeletionImpact(List<Relative> parents, List<Relative> partners, List<Relative> children, long photos,
+			boolean splitsFamily) {
 	}
 
 	private static final ZoneId INDIA = ZoneId.of("Asia/Kolkata");
@@ -64,16 +66,19 @@ class FamilyService {
 	private final ParentChildRepository links;
 	private final TreeAccess access;
 	private final AuditLog audit;
+	private final ApplicationEventPublisher events;
 	private final TransactionTemplate transaction;
 	private final Clock clock;
 
 	FamilyService(PersonRepository people, PartnershipRepository partnerships, ParentChildRepository links,
-			TreeAccess access, AuditLog audit, TransactionTemplate transaction, Clock clock) {
+			TreeAccess access, AuditLog audit, ApplicationEventPublisher events, TransactionTemplate transaction,
+			Clock clock) {
 		this.people = people;
 		this.partnerships = partnerships;
 		this.links = links;
 		this.access = access;
 		this.audit = audit;
+		this.events = events;
 		this.transaction = transaction;
 		this.clock = clock;
 	}
@@ -102,7 +107,8 @@ class FamilyService {
 		});
 	}
 
-	Person updatePerson(long id, long userId, int version, PersonDetails details, Set<String> accepted) {
+	Person updatePerson(long id, long userId, int version, PersonDetails details, boolean removePhotos,
+			Set<String> accepted) {
 		details.requireValid();
 		long treeId = treeOf(people.findTreeId(id));
 		return change(treeId, userId, accepted, () -> {
@@ -112,6 +118,11 @@ class FamilyService {
 			}
 			List<String> changed = changedFields(person.getDetails(), details);
 			person.describe(details);
+			if (removePhotos) {
+				events.publishEvent(new PersonCleared(treeId, id));
+			}
+			people.flush();
+			events.publishEvent(new PersonChanged(treeId, id));
 			if (!changed.isEmpty()) {
 				audit.record(userId, treeId, "PERSON", id, Action.UPDATE, changed);
 			}
@@ -133,6 +144,7 @@ class FamilyService {
 				relatives.apply(family.links().stream().filter(l -> l.child() == id).map(ParentLink::parent).toList()),
 				relatives.apply(partners),
 				relatives.apply(family.links().stream().filter(l -> l.parent() == id).map(ParentLink::child).toList()),
+				people.countPhotos(id),
 				family.members().size() > 1 && family.groups(id) > family.groups(null));
 	}
 
@@ -160,6 +172,7 @@ class FamilyService {
 				}
 			}
 			partnerships.flush();
+			events.publishEvent(new PersonCleared(treeId, id));
 			people.delete(person);
 			audit.record(userId, treeId, "PERSON", id, Action.DELETE, List.of());
 			return null;

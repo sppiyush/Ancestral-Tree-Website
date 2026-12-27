@@ -5,7 +5,7 @@ A website where families from Bihar's 38 districts record their ancestral tree a
 - `PROMPT.md`: product brief. It decides what we build.
 - `docs/PLAN.md`: schema, API, pages, layout approach, risks. Update it when a decision changes.
 
-**Status: Phases 1 and 2 approved. Phase 3 built, waiting for the owner's approval.** Work one phase at a time and stop for approval after each. Update this line when a phase is approved.
+**Status: Phases 1 to 3 approved. Phase 4 in progress.** Work one phase at a time and stop for approval after each. Update this line when a phase is approved.
 
 ## Stack
 
