@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, input } from '@angular/core';
+import { Component, OnInit, computed, inject, input } from '@angular/core';
 import { NonNullableFormBuilder } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -6,6 +6,7 @@ import { SaveFlow } from '../../shared/save-flow';
 import { SaveProblems } from '../../shared/save-problems';
 import { Person } from './family';
 import { FamilyStore } from './family-store';
+import { personUrl } from './person-url';
 import { PersonFields, PersonForm, personForm, readPerson } from './person-fields';
 
 @Component({
@@ -20,7 +21,7 @@ import { PersonFields, PersonForm, personForm, readPerson } from './person-field
         <app-save-problems [flow]="flow" />
         <div class="actions">
           <button class="button" [attr.aria-disabled]="flow.busy()">{{ 'common.save' | transloco }}</button>
-          <a [routerLink]="['/trees', treeId(), 'people', original.id]">{{ 'common.cancel' | transloco }}</a>
+          <a [routerLink]="back()">{{ 'common.cancel' | transloco }}</a>
         </div>
       </form>
     } @else {
@@ -32,10 +33,12 @@ import { PersonFields, PersonForm, personForm, readPerson } from './person-field
 export class EditPerson implements OnInit {
   readonly treeId = input.required<string>();
   readonly personId = input.required<string>();
+  readonly from = input<string>();
   protected readonly store = inject(FamilyStore);
   private readonly router = inject(Router);
   private readonly forms = inject(NonNullableFormBuilder);
   protected readonly flow = new SaveFlow();
+  protected readonly back = computed(() => personUrl(this.router, this.treeId(), Number(this.personId()), this.from()));
   /** As it was when the form opened, so a change made elsewhere is noticed when saving. */
   protected person?: Person;
   protected form: PersonForm = personForm(this.forms);
@@ -49,7 +52,7 @@ export class EditPerson implements OnInit {
     event.preventDefault();
     return this.flow.run(this.form, event.target, async (accepted) => {
       await this.store.updatePerson(this.person!, readPerson(this.form), accepted);
-      await this.router.navigate(['/trees', this.treeId(), 'people', this.person!.id]);
+      await this.router.navigateByUrl(this.back());
     });
   }
 }

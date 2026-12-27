@@ -9,6 +9,7 @@ import { SaveProblems } from '../../shared/save-problems';
 import { DateField, dateForm, readDate } from './date-field';
 import { EndReason, ParentType, PartnershipDetails, Person, Relation, RelationKind, UNKNOWN_DATE } from './family';
 import { FamilyStore } from './family-store';
+import { personUrl } from './person-url';
 import { PersonFields, personForm, readPerson } from './person-fields';
 
 const KINDS: Record<string, RelationKind> = { parent: 'PARENT', partner: 'PARTNER', child: 'CHILD', sibling: 'SIBLING' };
@@ -74,6 +75,7 @@ export class AddPerson implements OnInit {
   readonly treeId = input.required<string>();
   readonly relation = input<string>();
   readonly to = input<string>();
+  readonly from = input<string>();
 
   protected readonly store = inject(FamilyStore);
   private readonly router = inject(Router);
@@ -94,7 +96,7 @@ export class AddPerson implements OnInit {
   protected readonly heading = computed(() =>
     this.kind() ? `addPerson.${this.kind()}` : this.store.graph().people.length ? 'addPerson.other' : 'addPerson.first',
   );
-  protected readonly back = computed(() => (this.relative() ? ['/trees', this.treeId(), 'people', this.relative()!.id] : ['/trees', this.treeId()]));
+  protected readonly back = computed(() => personUrl(this.router, this.treeId(), this.relative()?.id, this.from()));
 
   protected readonly partnerOptions = computed<Option[]>(() => [
     ...new Map(this.couples().filter((c) => c.partner).map((c) => [c.partner!.id, this.option(c.partner!)])).values(),
@@ -150,7 +152,8 @@ export class AddPerson implements OnInit {
     const everything = this.forms.group({ person: this.form, start: this.start });
     return this.flow.run(everything, event.target, async (accepted) => {
       const added = await this.store.addPerson(readPerson(this.form), this.readRelation(), accepted);
-      await this.router.navigate(['/trees', this.treeId(), 'people', this.relative()?.id ?? added.id]);
+      const next = personUrl(this.router, this.treeId(), this.relative()?.id ?? added.id, this.from());
+      await this.router.navigateByUrl(next, { state: { added: added.id } });
     });
   }
 

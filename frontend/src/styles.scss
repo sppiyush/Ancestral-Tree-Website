@@ -119,3 +119,7 @@ main:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* The drawn tree uses the whole width of the screen. */
+main#content:has(app-tree-canvas),
+:root:has(app-tree-canvas) app-root > header { max-width: none; }

@@ -349,5 +349,23 @@
     "YOUNG_MARRIAGE": "A partner was under 13 at the marriage.",
     "CLOSE_RELATIVES": "The partners are closely related by birth.",
     "POSSIBLE_DUPLICATE": "These two may be the same person."
+  },
+  "treeView": {
+    "drawing": "Family tree. Use the arrow keys to move between relatives, and Enter to open one.",
+    "views": "How to show the family",
+    "tree": "Tree",
+    "list": "List",
+    "find": "Find a person",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Show the whole tree",
+    "close": "Close",
+    "hideBranch": "Hide descendants",
+    "showBranch": "Show descendants",
+    "showHidden": "Show {{count}} hidden relatives of {{name}}",
+    "kinds": {
+      "ADOPTED": "adopted",
+      "STEP": "step"
+    }
   }
 }

@@ -35,10 +35,13 @@ export class FamilyStore {
   readonly tree = signal<Tree | null>(null);
   readonly graph = signal<Graph>({ people: [], partnerships: [], parentLinks: [] });
   readonly index = computed(() => new FamilyIndex(this.graph()));
+  /** People whose descendants are hidden in the drawing. */
+  readonly collapsed = signal<ReadonlySet<number>>(new Set());
   readonly failure = signal<'missing' | 'error' | null>(null);
 
   async open(treeId: number): Promise<void> {
     this.treeId = treeId;
+    this.collapsed.set(new Set());
     this.tree.set(null);
     await this.refresh();
   }

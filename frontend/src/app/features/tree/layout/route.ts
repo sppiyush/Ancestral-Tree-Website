@@ -105,8 +105,8 @@ function attachParents(
   const taken: { net: Net; x: number }[] = nets.flatMap((net) => [...net.bottoms, ...net.tops].map(({ x }) => ({ net, x })));
   const attach = (net: Net, wanted: number, centre: number, reach: number): number => {
     const free = (x: number) => taken.every((other) => other.net === net || Math.abs(other.x - x) >= LINE_SPACE);
-    // A straight line looks best, so use one when a child is nearly below.
-    const own = net.bottoms.find(({ x }) => Math.abs(x - wanted) < LINE_SPACE && Math.abs(x - centre) <= reach);
+    // A straight line looks best, so use one when a child is nearly below, but keep clear of the cards.
+    const own = net.bottoms.find(({ x }) => Math.abs(x - wanted) < LINE_SPACE && Math.abs(x - centre) <= reach - 4);
     const choices = own ? [own.x] : [];
     for (let shift = 0; shift <= 2 * reach; shift++) {
       choices.push(...[wanted + shift, wanted - shift].filter((x) => Math.abs(x - centre) <= reach));
