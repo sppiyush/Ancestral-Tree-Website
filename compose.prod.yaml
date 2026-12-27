@@ -1,0 +1,56 @@
+# The real website on one server. See docs/DEPLOYMENT.md.
+name: bihar-family-tree-prod
+services:
+  web:
+    build: { context: ., dockerfile: frontend/Dockerfile }
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?}
+    ports: ["${HTTP_PORT:-80}:80", "${HTTPS_PORT:-443}:443"]
+    volumes: ["caddy-data:/data", "caddy-config:/config"]
+    depends_on:
+      backend: { condition: service_healthy }
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/bihar_tree
+      DB_USER: bihar_tree
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      CODE_SECRET: ${CODE_SECRET:?}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      MAIL_HOST: ${MAIL_HOST:?}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:?}
+      MAIL_AUTH: ${MAIL_AUTH:-true}
+      MAIL_REQUIRE_TLS: ${MAIL_REQUIRE_TLS:-true}
+    volumes: ["photos:/photos"]
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    depends_on:
+      mysql: { condition: service_healthy }
+  mysql:
+    image: mysql:9.7
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
+    environment:
+      MYSQL_DATABASE: bihar_tree
+      MYSQL_USER: bihar_tree
+      MYSQL_PASSWORD: ${DB_PASSWORD:?}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?}
+    volumes: ["mysql-data:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER --silent"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+volumes:
+  mysql-data:
+  photos:
+  caddy-data:
+  caddy-config:

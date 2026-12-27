@@ -29,6 +29,8 @@ export async function register(page: Page, request: APIRequestContext, email = n
 export async function expectGoodPage(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(overflow, 'page is wider than the screen').toBeLessThanOrEqual(0);
+  // Text that is still fading in has too little contrast for a moment
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().map((animation) => animation.finished)));
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();

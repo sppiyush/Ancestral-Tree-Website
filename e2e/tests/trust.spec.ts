@@ -148,11 +148,11 @@ test('an admin answers a removal request and appoints a moderator', async ({ pag
   await page.getByRole('button', { name: 'Search' }).click();
   await page.getByRole('button', { name: 'Change: Asha Devi' }).click();
   await page.getByRole('radio', { name: 'Moderator' }).check();
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText('Please choose at least one district.')).toBeVisible();
   await page.getByRole('checkbox', { name: 'Madhubani' }).check();
   await expectGoodPage(page);
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByRole('listitem').filter({ hasText: helper })).toContainText('Madhubani');
 });
 

@@ -558,5 +558,18 @@
     "detailsHint": "Give the name of the person and the family, or paste a link to the tree. Please do not send ID documents or ID numbers.",
     "submit": "Send request",
     "sent": "Thank you. We have your request and will answer by email."
+  },
+  "treeExport": {
+    "open": "Save or print",
+    "heading": "Save or print this tree",
+    "text": "The PDF is for printing on A4 paper. Large trees continue over several pages that you can join. The picture (PNG) shows the whole tree at once.",
+    "hiddenBranches": "Branches you have hidden are left out. Show them first if you want them included.",
+    "living": "The file will include details of living relatives, so take care who you share it with.",
+    "pdf": "Save as PDF",
+    "png": "Save as picture",
+    "working": "Preparing the file…",
+    "failed": "We could not make the file. Check your connection and try again.",
+    "page": "Page {{page}} of {{pages}}",
+    "tooWide": "This tree is so large that names will be hard to read in the picture. The PDF keeps them readable."
   }
 }

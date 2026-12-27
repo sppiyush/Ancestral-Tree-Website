@@ -96,7 +96,7 @@ test('unknown details never block, and a parent can be added in stages', async (
 
   await page.getByRole('button', { name: 'Change: Baleshwar' }).click();
   await page.getByRole('group', { name: 'Date of marriage' }).getByLabel('Year', { exact: true }).fill('1931');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText('married 1931')).toBeVisible();
 });
 
@@ -112,10 +112,10 @@ test('edit, then delete with a warning about who is affected', async ({ page }) 
   await birth.getByLabel('How exact?').selectOption('Exact date');
   await birth.getByLabel('Day').fill('30');
   await birth.getByLabel('Month').selectOption('February');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText('That date does not exist.')).toBeVisible();
   await birth.getByLabel('Day').fill('3');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText('3 February 1950')).toBeVisible();
 
   await page.getByRole('link', { name: 'Delete' }).click();

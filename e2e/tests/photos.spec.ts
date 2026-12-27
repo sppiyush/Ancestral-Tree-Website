@@ -82,7 +82,7 @@ test('change a photo, make it the main one, and delete it', async ({ page }) => 
   await page.getByLabel('Caption').fill('At home');
   await page.getByRole('radio', { name: 'Adult' }).check();
   await page.getByLabel('Show this photo on their card in the tree').check();
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Ram, At home, 1980' })).toBeVisible();
   expect(await shown()).not.toBe(before);
 

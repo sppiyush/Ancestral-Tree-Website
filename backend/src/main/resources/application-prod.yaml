@@ -1,0 +1,13 @@
+# A real server, behind the web server in deploy/Caddyfile. Used by compose.prod.yaml.
+spring:
+  mail:
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties.mail.smtp:
+      auth: ${MAIL_AUTH:true}
+      starttls.enable: true
+      starttls.required: ${MAIL_REQUIRE_TLS:true}
+server:
+  # Take the visitor's address from the web server. Otherwise everyone would share one limit on attempts.
+  forward-headers-strategy: native
+  shutdown: graceful

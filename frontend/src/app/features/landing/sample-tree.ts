@@ -1,12 +1,13 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { Language, LanguageService } from '../../core/language';
 import { Motif, MotifName } from '../../shared/motif';
 
 interface SamplePerson {
   x: number;
   y: number;
-  name: string;
-  years: string;
+  name: Record<Language, string>;
+  years: Record<Language, string>;
   motif: MotifName;
 }
 
@@ -30,14 +31,14 @@ interface SamplePerson {
           <path class="vein" d="M3-1 21-11M9-3l2-7M14-6l1-6" />
         </g>
       }
-      @for (person of people; track person.name) {
+      @for (person of people; track $index) {
         <g [attr.transform]="'translate(' + person.x + ' ' + person.y + ')'">
           <g class="card">
             <circle r="42" class="ring" />
             <circle r="37" class="ring inner" />
             <g [app-motif]="person.motif" transform="translate(-25 -25) scale(0.78)" />
-            <text y="64" class="name">{{ person.name }}</text>
-            <text y="84" class="years">{{ person.years }}</text>
+            <text y="64" class="name">{{ person.name[language.current()] }}</text>
+            <text y="84" class="years">{{ person.years[language.current()] }}</text>
           </g>
         </g>
       }
@@ -64,14 +65,15 @@ interface SamplePerson {
   `,
 })
 export class SampleTree {
+  protected readonly language = inject(LanguageService);
   protected readonly people: SamplePerson[] = [
-    { x: 135, y: 50, name: 'Ramdhani', years: '1898 – 1971', motif: 'fish' },
-    { x: 385, y: 50, name: 'Sugiya', years: 'about 1905 – 1983', motif: 'lotus' },
-    { x: 75, y: 260, name: 'Baleshwar', years: '1926 – 1999', motif: 'bamboo' },
-    { x: 260, y: 260, name: 'Phulmati', years: '1931 – 2014', motif: 'bird' },
-    { x: 445, y: 260, name: 'Jagdish', years: '1937 – 2009', motif: 'fish' },
-    { x: 165, y: 470, name: 'Shanti', years: '1954 – 2020', motif: 'lotus' },
-    { x: 355, y: 470, name: 'Mohan', years: '1958 – 2021', motif: 'bird' },
+    { x: 135, y: 50, name: { en: 'Ramdhani', hi: 'रामधनी' }, years: { en: '1898 – 1971', hi: '1898 – 1971' }, motif: 'fish' },
+    { x: 385, y: 50, name: { en: 'Sugiya', hi: 'सुगिया' }, years: { en: 'about 1905 – 1983', hi: 'लगभग 1905 – 1983' }, motif: 'lotus' },
+    { x: 75, y: 260, name: { en: 'Baleshwar', hi: 'बालेश्वर' }, years: { en: '1926 – 1999', hi: '1926 – 1999' }, motif: 'bamboo' },
+    { x: 260, y: 260, name: { en: 'Phulmati', hi: 'फूलमती' }, years: { en: '1931 – 2014', hi: '1931 – 2014' }, motif: 'bird' },
+    { x: 445, y: 260, name: { en: 'Jagdish', hi: 'जगदीश' }, years: { en: '1937 – 2009', hi: '1937 – 2009' }, motif: 'fish' },
+    { x: 165, y: 470, name: { en: 'Shanti', hi: 'शांति' }, years: { en: '1954 – 2020', hi: '1954 – 2020' }, motif: 'lotus' },
+    { x: 355, y: 470, name: { en: 'Mohan', hi: 'मोहन' }, years: { en: '1958 – 2021', hi: '1958 – 2021' }, motif: 'bird' },
   ];
 
   /** Each branch starts at the parents and ends behind the child's portrait. */
