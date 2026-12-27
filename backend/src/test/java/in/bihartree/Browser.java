@@ -1,0 +1,61 @@
+package in.bihartree;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+
+import jakarta.servlet.http.Cookie;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import tools.jackson.databind.json.JsonMapper;
+
+/** Keeps cookies and sends the CSRF header, as a real browser with our frontend does. */
+public class Browser {
+
+	private final MockMvc mvc;
+	private final Map<String, Cookie> cookies = new LinkedHashMap<>();
+
+	public Browser(MockMvc mvc) throws Exception {
+		this.mvc = mvc;
+		visit("/api/auth/csrf");
+	}
+
+	public MockHttpServletResponse visit(String path) throws Exception {
+		return send(get(path));
+	}
+
+	public MockHttpServletResponse submit(String path, Map<String, String> body) throws Exception {
+		MockHttpServletRequestBuilder request = post(path).contentType(MediaType.APPLICATION_JSON)
+				.content(JsonMapper.shared().writeValueAsString(body));
+		if (cookies.containsKey("XSRF-TOKEN")) {
+			request.header("X-XSRF-TOKEN", cookies.get("XSRF-TOKEN").getValue());
+		}
+		return send(request);
+	}
+
+	public Cookie cookie(String name) {
+		return cookies.get(name);
+	}
+
+	public void setCookie(Cookie cookie) {
+		cookies.put(cookie.getName(), cookie);
+	}
+
+	private MockHttpServletResponse send(MockHttpServletRequestBuilder request) throws Exception {
+		if (!cookies.isEmpty()) {
+			request.cookie(cookies.values().toArray(Cookie[]::new));
+		}
+		MockHttpServletResponse response = mvc.perform(request).andReturn().getResponse();
+		for (Cookie cookie : response.getCookies()) {
+			if (cookie.getMaxAge() == 0) {
+				cookies.remove(cookie.getName());
+			} else {
+				cookies.put(cookie.getName(), cookie);
+			}
+		}
+		return response;
+	}
+}

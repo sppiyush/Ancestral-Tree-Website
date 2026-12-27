@@ -1,0 +1,7 @@
+# Local development only. Everyone shares one address here, so per-address limits
+# would block repeated end-to-end test runs. Per-account limits stay as they are.
+app.rate-limit:
+  login-per-address: 5000
+  register-per-address: 5000
+  code-per-address: 5000
+  code-check-per-address: 5000
