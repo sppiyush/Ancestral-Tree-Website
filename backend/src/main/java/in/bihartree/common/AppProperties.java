@@ -13,6 +13,8 @@ import org.springframework.validation.annotation.Validated;
 public record AppProperties(
 		@NotBlank String mailFrom,
 		@NotBlank @Size(min = 32, message = "must be a random value of at least 32 characters") String codeSecret,
+		/* Not a Path: Spring would read "../data" as a web resource and refuse it. */
+		@NotBlank String photoDir,
 		@NotNull @Valid RateLimit rateLimit) {
 
 	public record RateLimit(

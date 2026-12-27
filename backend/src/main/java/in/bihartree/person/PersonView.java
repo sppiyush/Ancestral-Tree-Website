@@ -8,7 +8,7 @@ import java.util.List;
  */
 final class PersonView {
 
-	record PersonResponse(long id, int version, PersonDetails details) {
+	record PersonResponse(long id, int version, PersonDetails details, Long photoId) {
 	}
 
 	record PartnershipResponse(long id, int version, long partner1Id, Long partner2Id, PartnershipDetails details) {
@@ -25,7 +25,7 @@ final class PersonView {
 	}
 
 	static PersonResponse of(Person person) {
-		return new PersonResponse(person.getId(), person.getVersion(), person.getDetails());
+		return new PersonResponse(person.getId(), person.getVersion(), person.getDetails(), person.getPhotoId());
 	}
 
 	static PartnershipResponse of(Partnership partnership) {

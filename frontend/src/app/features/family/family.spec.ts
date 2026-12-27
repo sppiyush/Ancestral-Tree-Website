@@ -9,7 +9,7 @@ function details(changes: Partial<PersonDetails> = {}): PersonDetails {
     deathPlace: null, lifeStatus: 'UNKNOWN', occupation: null, biography: null, gotra: null, ...changes,
   };
 }
-const person = (id: number, birth?: number): Person => ({ id, version: 0, details: details(birth ? { birth: year(birth) } : {}) });
+const person = (id: number, birth?: number): Person => ({ id, version: 0, photoId: null, details: details(birth ? { birth: year(birth) } : {}) });
 
 describe('dates and names', () => {
   it('shows a life span with only what is known', () => {

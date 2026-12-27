@@ -1,6 +1,7 @@
 package in.bihartree;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
 import jakarta.servlet.http.Cookie;
@@ -9,8 +10,11 @@ import java.util.Map;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Keeps cookies and sends the CSRF header, as a real browser with our frontend does. */
@@ -41,6 +45,17 @@ public class Browser {
 		return send(request);
 	}
 
+	/** Sends a file and its details, as the photo form does. */
+	public MockHttpServletResponse upload(String path, byte[] file, Object details) throws Exception {
+		MockMultipartHttpServletRequestBuilder request = multipart(path)
+				.file(new MockMultipartFile("file", "photo.jpg", "image/jpeg", file))
+				.file(new MockMultipartFile("details", "", "application/json", JsonMapper.shared().writeValueAsBytes(details)));
+		if (cookies.containsKey("XSRF-TOKEN")) {
+			request.header("X-XSRF-TOKEN", cookies.get("XSRF-TOKEN").getValue());
+		}
+		return send(request);
+	}
+
 	public Cookie cookie(String name) {
 		return cookies.get(name);
 	}
@@ -49,7 +64,7 @@ public class Browser {
 		cookies.put(cookie.getName(), cookie);
 	}
 
-	private MockHttpServletResponse send(MockHttpServletRequestBuilder request) throws Exception {
+	private MockHttpServletResponse send(AbstractMockHttpServletRequestBuilder<?> request) throws Exception {
 		if (!cookies.isEmpty()) {
 			request.cookie(cookies.values().toArray(Cookie[]::new));
 		}

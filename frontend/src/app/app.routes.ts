@@ -50,6 +50,8 @@ export const routes: Routes = [
       { path: 'people/new', loadComponent: () => import('./features/family/add-person').then((m) => m.AddPerson) },
       { path: 'people/:personId', loadComponent: () => import('./features/family/person-page').then((m) => m.PersonPage) },
       { path: 'people/:personId/edit', loadComponent: () => import('./features/family/edit-person').then((m) => m.EditPerson) },
+      { path: 'people/:personId/photos/new', loadComponent: () => import('./features/photos/photo-form').then((m) => m.PhotoForm) },
+      { path: 'people/:personId/photos/:photoId', loadComponent: () => import('./features/photos/photo-form').then((m) => m.PhotoForm) },
       { path: 'people/:personId/connect', loadComponent: () => import('./features/family/connect-person').then((m) => m.ConnectPerson) },
       { path: 'people/:personId/delete', loadComponent: () => import('./features/family/delete-person').then((m) => m.DeletePerson) },
     ],

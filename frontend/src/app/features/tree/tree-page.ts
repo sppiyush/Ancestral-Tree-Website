@@ -10,6 +10,7 @@ import { collapse } from './layout/collapse';
 import { layoutTree } from './layout/layout';
 import { CARD, Drop, FamilyInput } from './layout/types';
 import { CardText, TreeCanvas } from './tree-canvas';
+import { photoUrl } from '../photos/photo';
 import { wrapText } from './wrap-text';
 
 const MAX_MATCHES = 8;
@@ -177,6 +178,7 @@ export class TreePage {
             years: years ? wrapText(years, CARD.width - 12, 2, yearsWidth) : [],
             known: !!(person.details.nameEn || person.details.nameHi),
             living: person.details.lifeStatus === 'LIVING',
+            photo: person.photoId ? photoUrl(person.photoId, 'thumb') : null,
           },
         ];
       }),

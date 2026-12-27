@@ -41,7 +41,7 @@ class FamilyController {
 	}
 
 	record UpdatePersonRequest(@NotNull Integer version, @NotNull @Valid PersonDetails details,
-			Set<String> acceptedWarnings) {
+			Boolean removePhotos, Set<String> acceptedWarnings) {
 	}
 
 	record AddPartnershipRequest(@NotNull Long partner1Id, Long partner2Id, PartnershipDetails details,
@@ -87,7 +87,7 @@ class FamilyController {
 	PersonResponse updatePerson(@PathVariable long id, @Valid @RequestBody UpdatePersonRequest body,
 			@AuthenticationPrincipal CurrentUser user) {
 		return PersonView.of(family.updatePerson(id, user.id(), body.version(), body.details(),
-				orEmpty(body.acceptedWarnings())));
+				Boolean.TRUE.equals(body.removePhotos()), orEmpty(body.acceptedWarnings())));
 	}
 
 	@GetMapping("/people/{id}/deletion-impact")

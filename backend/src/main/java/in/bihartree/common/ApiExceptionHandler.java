@@ -61,6 +61,8 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 		HttpStatus known = HttpStatus.valueOf(status.value());
 		ProblemDetail problem = known == HttpStatus.NOT_FOUND
 				? Problems.of(known, "NOT_FOUND", "We could not find that.")
+				: known == HttpStatus.CONTENT_TOO_LARGE
+				? Problems.of(known, "PHOTO_TOO_LARGE", "Photos can be up to 5 MB.")
 				: Problems.of(known, "BAD_REQUEST", "We could not understand that request.");
 		return ResponseEntity.status(status).headers(headers).body(problem);
 	}

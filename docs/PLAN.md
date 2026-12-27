@@ -154,13 +154,16 @@ erDiagram
   }
   PHOTO {
     bigint id PK
+    bigint tree_id FK
     bigint person_id FK
-    string storage_key UK
-    string thumbnail_key
-    string caption
-    string taken_date_fields "same shape as birth"
-    enum life_stage "INFANCY, CHILDHOOD, YOUTH, ADULTHOOD, LATER_LIFE"
-    boolean is_profile
+    varchar storage_key UK
+    int width
+    int height
+    varchar caption
+    int taken_year "month, day and precision as for birth"
+    varchar life_stage "INFANCY, CHILDHOOD, YOUTH, ADULTHOOD, LATER_LIFE"
+    boolean is_profile "at most one per person"
+    int version
   }
   REVIEW_EVENT {
     bigint id PK
@@ -219,6 +222,8 @@ Decisions behind it:
 
 Warnings return with the unsaved change. The user can change the details or confirm they are correct, which resends them with `acceptedWarnings` listing the warnings that were shown. Only problems a change introduces are reported, so an old one never blocks an unrelated edit.
 
+**Photos.** `PhotoProcessor` decides the type from the file's content, turns the picture the right way up, and writes two new JPEGs (2048 px and 480 px) from the pixels alone, so GPS and other hidden details are left behind. Files over 5 MB or 120 million pixels are refused. `PhotoStorage` keeps files under a random key in `PHOTO_DIR`, outside any published folder. `photo_file_cleanup` lists files to delete, so a crash cannot leave a deleted photo on disk. Browsers must ask again before reusing a photo, so losing access takes effect at once. A photo dated before the person's birth is refused, but one from after their death is allowed. Undated photos form their own group.
+
 **Deleting a person** is two steps. The first returns the affected relationships and photos. The second requires confirmation. If the person connects two parts of the family, we recommend changing them to "Name not known" so the branches stay joined.
 
 ## 4. API
@@ -232,7 +237,7 @@ All paths start with `/api`. Errors use the standard problem format (RFC 9457) w
 | Trees | `GET, POST /trees`; `GET, PUT, DELETE /trees/{id}`; `GET /trees/{id}/graph` | 2 |
 | People | `POST /trees/{id}/people` (optionally with a relationship, saved together); `GET, PUT, DELETE /people/{id}`; `GET /people/{id}/deletion-impact` | 2 |
 | Relationships | `POST /trees/{id}/partnerships`; `PUT, DELETE /partnerships/{id}`; `POST /trees/{id}/parent-links`; `PUT, DELETE /parent-links/{id}` | 2 |
-| Photos | `GET, POST /people/{id}/photos`; `PATCH, DELETE /photos/{id}`; `GET /photos/{id}/file?size=thumb\|full` | 4 |
+| Photos | `GET, POST /people/{id}/photos`; `PUT, DELETE /photos/{id}`; `GET /photos/{id}/file?size=thumb\|full` | 4 |
 | Review | `POST /trees/{id}/submit`; `GET /moderation/queue`; `POST /moderation/trees/{id}/verify`, `/request-changes`; `POST /moderation/people/{id}/verify`; `GET /trees/{id}/review-events` | 5 |
 | Admin | `GET /admin/users`; `PATCH /admin/users/{id}`; `PUT /admin/users/{id}/districts`; `GET /admin/removal-requests`; `PATCH /admin/removal-requests/{id}` | 5 |
 | Privacy | `GET /account/export`; `DELETE /account`; `POST /removal-requests` (no login needed) | 5 |

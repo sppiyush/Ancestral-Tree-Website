@@ -3,6 +3,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { Observable, firstValueFrom } from 'rxjs';
 import { LanguageService } from '../../core/language';
+import { Photo, PhotoDetails } from '../photos/photo';
 import {
   FamilyIndex,
   Graph,
@@ -21,6 +22,7 @@ export interface DeletionImpact {
   parents: { id: number; name: string | null }[];
   partners: { id: number; name: string | null }[];
   children: { id: number; name: string | null }[];
+  photos: number;
   splitsFamily: boolean;
 }
 
@@ -72,8 +74,9 @@ export class FamilyStore {
     return this.save(this.http.post<Person>(`/api/trees/${this.treeId}/people`, { details, relation, acceptedWarnings }));
   }
 
-  updatePerson(person: Person, details: PersonDetails, acceptedWarnings: string[]): Promise<Person> {
-    return this.save(this.http.put<Person>(`/api/people/${person.id}`, { version: person.version, details, acceptedWarnings }));
+  updatePerson(person: Person, details: PersonDetails, acceptedWarnings: string[], removePhotos = false): Promise<Person> {
+    const body = { version: person.version, details, acceptedWarnings, removePhotos };
+    return this.save(this.http.put<Person>(`/api/people/${person.id}`, body));
   }
 
   deletionImpact(id: number): Promise<DeletionImpact> {
@@ -110,6 +113,21 @@ export class FamilyStore {
 
   deleteParentLink(id: number): Promise<unknown> {
     return this.save(this.http.delete(`/api/parent-links/${id}`));
+  }
+
+  addPhoto(personId: number, file: File, details: PhotoDetails): Promise<Photo> {
+    const body = new FormData();
+    body.append('file', file);
+    body.append('details', new Blob([JSON.stringify(details)], { type: 'application/json' }));
+    return this.save(this.http.post<Photo>(`/api/people/${personId}/photos`, body));
+  }
+
+  updatePhoto(photo: Photo, details: PhotoDetails): Promise<Photo> {
+    return this.save(this.http.put<Photo>(`/api/photos/${photo.id}`, { version: photo.version, details }));
+  }
+
+  deletePhoto(id: number): Promise<unknown> {
+    return this.save(this.http.delete(`/api/photos/${id}`));
   }
 
   private async save<T>(request: Observable<T>): Promise<T> {

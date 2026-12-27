@@ -26,6 +26,9 @@ import { personUrl } from './person-url';
             }
           </ul>
         }
+        @if (impact.photos) {
+          <p>{{ 'deletePerson.photos' | transloco: { count: impact.photos } }}</p>
+        }
         @if (impact.splitsFamily) {
           <p><strong>{{ 'deletePerson.splits' | transloco }}</strong> {{ 'deletePerson.keepPlace' | transloco }}</p>
           <div class="actions">
@@ -73,7 +76,7 @@ export class DeletePerson implements OnInit {
         nameEn: null, nameHi: null, gender: 'UNKNOWN', birth: UNKNOWN_DATE, birthPlace: null, death: UNKNOWN_DATE,
         deathPlace: null, lifeStatus: 'UNKNOWN', occupation: null, biography: null, gotra: null,
       };
-      await this.store.updatePerson(person, blank, accepted);
+      await this.store.updatePerson(person, blank, accepted, true);
       await this.router.navigateByUrl(this.back());
     });
   }

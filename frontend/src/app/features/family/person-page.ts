@@ -6,13 +6,18 @@ import { Person, dateText, lifeSpan } from './family';
 import { FamilyStore } from './family-store';
 import { LinkEditor } from './link-editor';
 import { personUrl } from './person-url';
+import { LifePhotos } from '../photos/life-photos';
+import { photoUrl } from '../photos/photo';
 
 @Component({
   selector: 'app-person-page',
-  imports: [LinkEditor, RouterLink, TranslocoPipe],
+  imports: [LifePhotos, LinkEditor, RouterLink, TranslocoPipe],
   template: `
     @if (person(); as person) {
-      <div class="title">
+      <div class="title" [class.with-photo]="person.photoId">
+        @if (person.photoId; as photo) {
+          <img [src]="photoUrl(photo, 'thumb')" alt="" />
+        }
         @if (inTree()) {
           <h2>{{ store.name(person) }}</h2>
         } @else {
@@ -37,6 +42,8 @@ import { personUrl } from './person-url';
           <p><a [routerLink]="url(person, 'connect')">{{ 'person.connect' | transloco }}</a></p>
         }
       </section>
+
+      <app-life-photos [treeId]="treeId()" [person]="person" [from]="from()" />
 
       <section class="family">
         <h2>{{ 'person.family' | transloco }}</h2>
@@ -148,6 +155,8 @@ import { personUrl } from './person-url';
     :host { display: grid; gap: var(--space-6); max-width: 46rem; }
     h1, h2, a, dd, .biography { overflow-wrap: anywhere; }
     .title { display: grid; gap: var(--space-2); }
+    .with-photo { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-4); align-content: center; }
+    .with-photo img { grid-row: 1 / span 4; width: 6.5rem; height: 6.5rem; padding: 4px; border: 1.5px solid var(--kajal); border-radius: 50%; background: var(--paper); object-fit: cover; object-position: top; }
     .span { font-size: 1.2rem; }
     .actions { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
     .actions a { display: inline-flex; align-items: center; min-height: 2.75rem; }
@@ -177,6 +186,7 @@ export class PersonPage {
   protected readonly store = inject(FamilyStore);
   private readonly router = inject(Router);
   private readonly language = inject(LanguageService);
+  protected readonly photoUrl = photoUrl;
   protected readonly editing = signal<string | null>(null);
 
   protected readonly from = computed(() => (this.inTree() ? 'tree' : undefined));
