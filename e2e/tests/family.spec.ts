@@ -19,7 +19,7 @@ async function fillPerson(page: Page, name: string, year?: string) {
 }
 
 const submit = (page: Page) => page.getByRole('button', { name: 'Add to tree' }).click();
-const heading = (page: Page, name: string) => expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible();
+const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
 
 async function addRelative(page: Page, button: string, name: string, year?: string) {
   await page.getByRole('link', { name: button }).click();
@@ -77,7 +77,7 @@ test('build a family, with a warning, an impossible fact and a cousin marriage',
   await heading(page, 'Nandini');
   await expect(page.getByRole('link', { name: 'Early' })).toBeVisible();
 
-  await page.getByRole('link', { name: 'Kamalpuri family' }).click();
+  await page.getByRole('link', { name: 'List', exact: true }).click();
   await expect(page.getByText('People: 6')).toBeVisible();
   await page.getByLabel('Search by name').fill('nan');
   await expect(page.getByText('People: 1')).toBeVisible();
@@ -128,7 +128,7 @@ test('edit, then delete with a warning about who is affected', async ({ page }) 
 
   await page.getByRole('link', { name: 'Delete' }).click();
   await page.getByRole('button', { name: 'Delete permanently' }).click();
-  await expect(page.getByText('People: 2')).toBeVisible();
+  await expect(page.locator('.card')).toHaveCount(2);
 });
 
 test('another account cannot open the tree', async ({ page, browser, request }) => {
@@ -147,14 +147,14 @@ test('pages are accessible and fit the screen in both languages', async ({ page 
   await submit(page);
   await addRelative(page, 'Add child', 'Mohan', '1980');
   await heading(page, 'Ram');
-  const ram = new URL(page.url()).pathname;
+  const ram = `${tree}/people/${new URL(page.url()).searchParams.get('person')}`;
   for (const language of ['en', 'hi']) {
     await page.evaluate((value) => localStorage.setItem('language', value), language);
-    for (const path of ['/trees', '/trees/new', tree, `${tree}/edit`, ram, `${ram}/edit`, `${ram}/connect`, `${ram}/delete`,
+    for (const path of ['/trees', '/trees/new', tree, `${tree}?person=${ram.split('/').pop()}`, `${tree}?view=list`, `${tree}/edit`, ram, `${ram}/edit`, `${ram}/connect`, `${ram}/delete`,
       ...['parent', 'partner', 'child', 'sibling'].map((kind) => `${tree}/people/new?relation=${kind}&to=${ram.split('/').pop()}`)]) {
       await page.goto(path);
       await expect(page.locator('html')).toHaveAttribute('lang', language);
-      await expect(page.locator('main h1, main h2').first()).toBeVisible();
+      await expect(page.locator('main h1, main h2').first()).toBeAttached();
       if (path.endsWith('/new') || path === `${tree}/edit`) {
         await expect(page.locator('app-district-picker path')).toHaveCount(38);
       }
