@@ -1,0 +1,94 @@
+{
+  "app": { "name": "Bihar Family Tree", "skip": "Skip to content", "home": "Bihar Family Tree, home page" },
+  "nav": { "login": "Log in", "register": "Register", "logout": "Log out", "trees": "My trees", "language": "Language" },
+  "titles": {
+    "landing": "Record your family's ancestry",
+    "register": "Create an account",
+    "verify": "Confirm your email",
+    "login": "Log in",
+    "reset": "Reset password",
+    "trees": "My trees",
+    "notFound": "Page not found"
+  },
+  "landing": {
+    "heading": "Start with the oldest name your family remembers",
+    "intro": "Record your ancestors from any district of Bihar, with photos from birth onwards, and see them drawn as one living tree.",
+    "start": "Start your family tree",
+    "haveAccount": "I already have an account",
+    "treeLabel": "Example of a family tree covering three generations of an invented family",
+    "partialTitle": "You do not need to know everything",
+    "partialText": "“About 1920” is a good answer. So is leaving a date blank. Add what you know now, and fill in the rest after you have asked your elders.",
+    "privateTitle": "Private until you decide otherwise",
+    "privateText": "A new tree can be seen only by you and the moderators for its district. If you share it, living relatives still appear only as “Living”.",
+    "checkedTitle": "Reviewed by people, not by a computer",
+    "checkedText": "When your tree is ready, a moderator for your district reviews it. The badge says who checked it, and when.",
+    "districtsTitle": "All 38 districts of Bihar",
+    "districtsError": "We could not load the districts.",
+    "retry": "Try again"
+  },
+  "fields": {
+    "name": "Your name",
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password",
+    "code": "6-digit code",
+    "passwordHint": "At least 10 characters. A few unrelated words work well.",
+    "show": "Show",
+    "hide": "Hide",
+    "showLabel": "Show password",
+    "hideLabel": "Hide password"
+  },
+  "fieldErrors": {
+    "required": "Please fill this in.",
+    "email": "That does not look like an email address.",
+    "minlength": "Use at least 10 characters.",
+    "maxlength": "That is too long.",
+    "pattern": "Enter the 6 digits from the email."
+  },
+  "register": {
+    "heading": "Create your account",
+    "intro": "Your account shows who added each detail, so relatives can trust what they read.",
+    "submit": "Create account",
+    "haveAccount": "Already registered?"
+  },
+  "verify": {
+    "heading": "Confirm your email",
+    "sent": "We sent an email to {{email}}. Enter the 6-digit code from it. The code works for 10 minutes.",
+    "enter": "Enter your details and the 6-digit code from the email we sent you.",
+    "submit": "Confirm email",
+    "resend": "Send a new code",
+    "resent": "If this email is waiting to be confirmed, a new code is on its way. Older codes no longer work.",
+    "spam": "Nothing there? Look in your spam folder."
+  },
+  "login": {
+    "heading": "Log in",
+    "submit": "Log in",
+    "forgot": "Forgot password?",
+    "noAccount": "New here?",
+    "create": "Create an account",
+    "resetDone": "Your password has been changed. Please log in."
+  },
+  "reset": {
+    "heading": "Reset your password",
+    "intro": "Enter your email and we will send you a code.",
+    "send": "Send code",
+    "sent": "If {{email}} has an account, a code is on its way. Enter it with your new password.",
+    "submit": "Change password",
+    "otherEmail": "Use a different email",
+    "back": "Back to log in"
+  },
+  "trees": {
+    "greeting": "Welcome, {{name}}",
+    "empty": "You have no family trees yet.",
+    "notReady": "Creating a tree is the next part of this website to be built. Your account is ready for it."
+  },
+  "notFound": { "heading": "We could not find that page", "text": "The address may be mistyped, or the page may have moved.", "home": "Go to the home page" },
+  "problems": {
+    "BAD_CODE": "That code is wrong or has expired. Check the newest email, or ask for a new code.",
+    "WRONG_LOGIN": "That email and password do not match.",
+    "TOO_MANY_ATTEMPTS": "Too many attempts. Please wait a few minutes and try again.",
+    "INVALID_INPUT": "Please check what you entered and try again.",
+    "OFFLINE": "We could not reach the website. Check your connection and try again.",
+    "UNEXPECTED": "Something went wrong on our side. Please try again."
+  }
+}
