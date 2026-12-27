@@ -46,7 +46,7 @@ import { LanguageService } from './core/language';
     .languages button { min-height: 2.75rem; padding: 0 var(--space-3); border: 0; background: none; color: var(--kajal-soft); font: inherit; cursor: pointer; }
     .languages button[aria-pressed='true'] { color: var(--kajal); font-weight: 600; text-decoration: underline double; text-underline-offset: 0.35em; }
     .languages button:last-child { margin-right: calc(-1 * var(--space-3)); }
-    main { padding-block: var(--space-5) var(--space-7); }
+    main { min-height: calc(100dvh - 4rem); padding-block: var(--space-5) var(--space-7); } /* keeps the footer from jumping while a page loads */
     footer { padding-block: var(--space-4) var(--space-5); border-top: 1.5px solid var(--rule); }
     footer a { display: inline-flex; align-items: center; min-height: 2.75rem; }
     .skip { position: absolute; left: var(--space-4); top: -5rem; z-index: 1; padding: var(--space-3) var(--space-4); background: var(--kajal); color: var(--paper); }

@@ -18,7 +18,9 @@ export async function treePng(drawing: Drawing): Promise<Blob> {
   const { canvas, context } = newCanvas(Math.floor(width * scale), Math.floor(height * scale));
   context.scale(scale, scale);
   drawSheet(context, drawing, { x: 0, y: 0, width, height }, drawing.token('--rice'));
-  return picture(canvas, 'image/png');
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('This browser could not save the picture'))), 'image/png'),
+  );
 }
 
 /** A4 pages for printing. Large trees continue over several pages. */
@@ -44,9 +46,14 @@ export async function treePdf(drawing: Drawing, label: (page: number, pages: num
     context.fillStyle = drawing.token('--kajal-soft');
     context.textAlign = 'center';
     context.fillText(label(i + 1, pages.length), paper.width / 2, paper.height - PAGE_MARGIN + 4);
-    const jpeg = new Uint8Array(await (await picture(canvas, 'image/jpeg')).arrayBuffer());
+    // toBlob may wait up to a second for the browser to be idle, which adds up over many pages.
+    const jpeg = Uint8Array.from(atob(canvas.toDataURL('image/jpeg', 0.92).split(',')[1]), (letter) => letter.charCodeAt(0));
+    if (!jpeg.length) {
+      throw new Error('This browser could not save the page');
+    }
     pictures.push({ jpeg, width: canvas.width, height: canvas.height });
     canvas.width = 0; // gives the memory back before the next page
+    await new Promise((resolve) => setTimeout(resolve)); // lets the page respond between pages
   }
   return new Blob([pdfOfPictures(pictures, paper, drawing.title)], { type: 'application/pdf' });
 }
@@ -60,12 +67,6 @@ function newCanvas(width: number, height: number) {
     throw new Error('This browser could not make a canvas');
   }
   return { canvas, context };
-}
-
-function picture(canvas: HTMLCanvasElement, type: string): Promise<Blob> {
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('This browser could not save the picture'))), type, 0.92),
-  );
 }
 
 /** Loads every photo. Rejects if one fails, so that nobody prints a tree with a face missing. */

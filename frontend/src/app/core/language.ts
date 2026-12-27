@@ -1,5 +1,6 @@
 import { DOCUMENT, Injectable, inject, signal } from '@angular/core';
 import { Translation, TranslocoLoader, TranslocoService } from '@jsverse/transloco';
+import { firstValueFrom } from 'rxjs';
 
 export type Language = 'en' | 'hi';
 const STORAGE_KEY = 'language';
@@ -18,8 +19,10 @@ export class LanguageService {
   private readonly document = inject(DOCUMENT);
   readonly current = signal<Language>('en');
 
-  restore(): void {
+  /** Also loads the words, so that the first thing drawn does not jump when they arrive. */
+  async restore(): Promise<void> {
     this.use(this.stored() === 'hi' ? 'hi' : 'en');
+    await firstValueFrom(this.transloco.load(this.current())).catch(() => undefined);
   }
 
   use(language: Language): void {
