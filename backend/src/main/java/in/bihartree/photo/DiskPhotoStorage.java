@@ -16,7 +16,7 @@ class DiskPhotoStorage implements PhotoStorage {
 	private final Path root;
 
 	DiskPhotoStorage(AppProperties properties) {
-		this.root = properties.photoDir().toAbsolutePath().normalize();
+		this.root = Path.of(properties.photoDir()).toAbsolutePath().normalize();
 	}
 
 	@Override

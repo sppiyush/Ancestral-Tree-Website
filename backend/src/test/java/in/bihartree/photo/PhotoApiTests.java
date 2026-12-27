@@ -202,7 +202,7 @@ class PhotoApiTests {
 
 	private List<Path> filesOf(long photo) throws IOException {
 		String key = db.sql("SELECT storage_key FROM photo WHERE id = ?").param(photo).query(String.class).single();
-		try (Stream<Path> files = Files.walk(properties.photoDir())) {
+		try (Stream<Path> files = Files.walk(Path.of(properties.photoDir()))) {
 			return files.filter(file -> file.getFileName().toString().startsWith(key)).toList();
 		}
 	}

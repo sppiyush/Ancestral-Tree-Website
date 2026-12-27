@@ -1,7 +1,7 @@
 app:
   mail-from: no-reply@bihar-tree.test
   code-secret: test-only-secret-that-is-long-enough-to-pass
-  photo-dir: target/test-photos
+  photo-dir: ../backend/target/test-photos
   rate-limit:
     login-per-address: 100000
     register-per-address: 100000
