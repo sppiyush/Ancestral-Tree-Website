@@ -34,6 +34,27 @@ export const routes: Routes = [
     loadComponent: () => import('./features/trees/my-trees').then((m) => m.MyTrees),
   },
   {
+    path: 'trees/new',
+    canActivate: [signedIn],
+    title: 'titles.newTree',
+    loadComponent: () => import('./features/trees/tree-form').then((m) => m.TreeForm),
+  },
+  {
+    path: 'trees/:treeId',
+    canActivate: [signedIn],
+    title: 'titles.tree',
+    loadComponent: () => import('./features/family/tree-shell').then((m) => m.TreeShell),
+    children: [
+      { path: '', loadComponent: () => import('./features/family/people-list').then((m) => m.PeopleList) },
+      { path: 'edit', loadComponent: () => import('./features/trees/tree-form').then((m) => m.TreeForm) },
+      { path: 'people/new', loadComponent: () => import('./features/family/add-person').then((m) => m.AddPerson) },
+      { path: 'people/:personId', loadComponent: () => import('./features/family/person-page').then((m) => m.PersonPage) },
+      { path: 'people/:personId/edit', loadComponent: () => import('./features/family/edit-person').then((m) => m.EditPerson) },
+      { path: 'people/:personId/connect', loadComponent: () => import('./features/family/connect-person').then((m) => m.ConnectPerson) },
+      { path: 'people/:personId/delete', loadComponent: () => import('./features/family/delete-person').then((m) => m.DeletePerson) },
+    ],
+  },
+  {
     path: '**',
     title: 'titles.notFound',
     loadComponent: () => import('./features/not-found').then((m) => m.NotFound),

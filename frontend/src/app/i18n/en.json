@@ -1,6 +1,16 @@
 {
-  "app": { "name": "Bihar Family Tree", "skip": "Skip to content", "home": "Bihar Family Tree, home page" },
-  "nav": { "login": "Log in", "register": "Register", "logout": "Log out", "trees": "My trees", "language": "Language" },
+  "app": {
+    "name": "Bihar Family Tree",
+    "skip": "Skip to content",
+    "home": "Bihar Family Tree, home page"
+  },
+  "nav": {
+    "login": "Log in",
+    "register": "Register",
+    "logout": "Log out",
+    "trees": "My trees",
+    "language": "Language"
+  },
   "titles": {
     "landing": "Record your family's ancestry",
     "register": "Create an account",
@@ -8,7 +18,9 @@
     "login": "Log in",
     "reset": "Reset password",
     "trees": "My trees",
-    "notFound": "Page not found"
+    "notFound": "Page not found",
+    "newTree": "Start a family tree",
+    "tree": "Family tree"
   },
   "landing": {
     "heading": "Start with the oldest name your family remembers",
@@ -80,15 +92,262 @@
   "trees": {
     "greeting": "Welcome, {{name}}",
     "empty": "You have no family trees yet.",
-    "notReady": "Creating a tree is the next part of this website to be built. Your account is ready for it."
+    "create": "Start a family tree",
+    "another": "Start another tree"
   },
-  "notFound": { "heading": "We could not find that page", "text": "The address may be mistyped, or the page may have moved.", "home": "Go to the home page" },
+  "notFound": {
+    "heading": "We could not find that page",
+    "text": "The address may be mistyped, or the page may have moved.",
+    "home": "Go to the home page"
+  },
   "problems": {
     "BAD_CODE": "That code is wrong or has expired. Check the newest email, or ask for a new code.",
     "WRONG_LOGIN": "That email and password do not match.",
     "TOO_MANY_ATTEMPTS": "Too many attempts. Please wait a few minutes and try again.",
     "INVALID_INPUT": "Please check what you entered and try again.",
     "OFFLINE": "We could not reach the website. Check your connection and try again.",
-    "UNEXPECTED": "Something went wrong on our side. Please try again."
+    "UNEXPECTED": "Something went wrong on our side. Please try again.",
+    "CHANGED_ELSEWHERE": "These details were changed after you opened this page. Reload it to see the latest, then try again.",
+    "NOT_FOUND": "We could not find that. It may have been deleted.",
+    "SAME_PERSON": "Please choose two different people.",
+    "ALREADY_PARENT": "This parent is already recorded.",
+    "CHOOSE_PERSON": "Please choose a person."
+  },
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "loading": "Loading…",
+    "loadFailed": "We could not load this.",
+    "retry": "Try again"
+  },
+  "tree": {
+    "title": "{{name}} family",
+    "settings": "Tree details",
+    "missing": "We could not find that tree",
+    "missingText": "It may have been deleted, or it may belong to someone else.",
+    "status": {
+      "DRAFT": "Draft",
+      "SUBMITTED": "Waiting for review",
+      "VERIFIED": "Reviewed",
+      "CHANGES_REQUESTED": "Changes requested"
+    }
+  },
+  "treeForm": {
+    "heading": "Start a family tree",
+    "editHeading": "Tree details",
+    "district": "Which district is the family from?",
+    "districtMissing": "Please choose a district.",
+    "place": "About the family",
+    "familyName": "Family name",
+    "familyNameHint": "The name relatives would recognise, such as a surname.",
+    "village": "Village or town",
+    "block": "Block",
+    "ownerRelationship": "How are you related to this family?",
+    "ownerRelationshipHint": "For example: grandson of Ram Prasad, or daughter-in-law.",
+    "submit": "Create tree",
+    "deleteHeading": "Delete this tree",
+    "deleteText": "This permanently deletes the tree and all {{count}} people in it. It cannot be undone.",
+    "deleteConfirm": "Type the family name to confirm",
+    "deleteName": "Family name: {{name}}",
+    "deleteMismatch": "That does not match the family name.",
+    "delete": "Delete tree permanently"
+  },
+  "districts": {
+    "label": "District",
+    "search": "Search districts",
+    "noMatch": "No district matches that.",
+    "credit": "District boundaries (2021), for choosing a district only:"
+  },
+  "people": {
+    "heading": "Everyone in this tree",
+    "emptyTitle": "Start with yourself",
+    "emptyText": "Add yourself first, then your parents, then theirs. You can leave out anything you do not know.",
+    "addFirst": "Add the first person",
+    "search": "Search by name",
+    "count": "People: {{count}}",
+    "noMatch": "Nobody matches that name.",
+    "childOf": "Child of {{names}}",
+    "partnerOf": "Partner of {{names}}",
+    "parentOf": "Parent of {{names}}",
+    "addHint": "To add a relative, open a person first.",
+    "addOther": "Add someone who is not connected yet"
+  },
+  "person": {
+    "nameNotKnown": "Name not known",
+    "partnerNotKnown": "Partner not known",
+    "nameEn": "Name",
+    "nameHi": "Name in Hindi",
+    "nameHint": "Leave blank if nobody remembers it.",
+    "gender": "Gender",
+    "genders": {
+      "FEMALE": "Female",
+      "MALE": "Male",
+      "OTHER": "Other",
+      "UNKNOWN": "Not known"
+    },
+    "lifeStatus": "Living or passed away",
+    "lifeStatuses": {
+      "LIVING": "Living",
+      "DECEASED": "Passed away",
+      "UNKNOWN": "Not sure"
+    },
+    "birth": "Date of birth",
+    "birthPlace": "Place of birth",
+    "death": "Date of death",
+    "deathPlace": "Place of death",
+    "occupation": "Occupation",
+    "biography": "Life story",
+    "gotra": "Gotra",
+    "gotraHint": "Optional. Only you and your district’s moderators can see it.",
+    "more": "Add more details",
+    "edit": "Edit details",
+    "delete": "Delete",
+    "family": "Family",
+    "parents": "Parents",
+    "partners": "Marriages and partners",
+    "children": "Children",
+    "siblings": "Brothers and sisters",
+    "noFamily": "No relatives added yet.",
+    "addRelative": "Add a relative",
+    "add": {
+      "parent": "Add parent",
+      "partner": "Add partner",
+      "child": "Add child",
+      "sibling": "Add sibling"
+    },
+    "connect": "Connect to someone already in the tree",
+    "about": "Details",
+    "missing": "We could not find that person",
+    "backToAll": "Back to everyone in this tree",
+    "parentNotes": {
+      "ADOPTED": "adoptive parent",
+      "STEP": "step-parent"
+    },
+    "childNotes": {
+      "ADOPTED": "adopted",
+      "STEP": "stepchild"
+    }
+  },
+  "addPerson": {
+    "first": "Add the first person",
+    "firstIntro": "Most people start with themselves.",
+    "other": "Add a person",
+    "unconnected": "This person will not be connected to anyone yet. You can connect them afterwards.",
+    "PARENT": "Add a parent of {{name}}",
+    "PARTNER": "Add a partner of {{name}}",
+    "CHILD": "Add a child of {{name}}",
+    "SIBLING": "Add a brother or sister of {{name}}",
+    "otherParent": "Who is the other parent?",
+    "notKnown": "Not known or not in the tree",
+    "partnerOfParent": "Was this parent the partner of:",
+    "notPartners": "None of these, or not known",
+    "unknownPartner": "Is this the unknown partner who had these children?",
+    "newPartner": "No, this is a different partner",
+    "sharedParents": "Which parents do they share?",
+    "siblingWithoutParents": "{{name}} has no parents in the tree yet. We will add one marked “Name not known” to connect them. You can fill it in later.",
+    "childType": "How are they parent and child?",
+    "childTypes": {
+      "BIOLOGICAL": "By birth",
+      "ADOPTED": "Adopted",
+      "STEP": "Stepchild"
+    },
+    "parentType": "What kind of parent?",
+    "parentTypes": {
+      "BIOLOGICAL": "By birth",
+      "ADOPTED": "Adoptive",
+      "STEP": "Step-parent"
+    },
+    "submit": "Add to tree"
+  },
+  "editPerson": {
+    "heading": "Edit {{name}}"
+  },
+  "deletePerson": {
+    "heading": "Delete {{name}}?",
+    "relatives": "These relatives stay in the tree, but lose their connection to this person:",
+    "parents": "{{name}} (parent)",
+    "partners": "{{name}} (partner)",
+    "children": "{{name}} (child)",
+    "splits": "This person joins two parts of the family.",
+    "keepPlace": "You can remove their details but keep their place, so both parts stay connected.",
+    "clear": "Remove details, keep place",
+    "permanent": "Deleting is permanent and cannot be undone.",
+    "submit": "Delete permanently"
+  },
+  "connect": {
+    "heading": "Connect {{name}} to a relative",
+    "who": "Who in the tree?",
+    "choose": "Choose a person",
+    "relation": "They are the",
+    "kinds": {
+      "PARTNER": "Partner",
+      "PARENT": "Parent",
+      "CHILD": "Child"
+    },
+    "submit": "Connect"
+  },
+  "relationship": {
+    "change": "Change",
+    "remove": "Remove this connection",
+    "removeHint": "Removing a connection keeps both people in the tree."
+  },
+  "marriage": {
+    "start": "Date of marriage",
+    "end": "Date it ended",
+    "ended": "Has it ended?",
+    "reasons": {
+      "NONE": "No, or not known",
+      "DEATH": "Death",
+      "DIVORCE": "Divorce",
+      "SEPARATION": "Separation",
+      "UNKNOWN": "Yes, reason not known"
+    },
+    "startedIn": "married {{date}}",
+    "notes": {
+      "DEATH": "until death",
+      "DIVORCE": "divorced",
+      "SEPARATION": "separated",
+      "UNKNOWN": "ended"
+    }
+  },
+  "dates": {
+    "kind": "How exact?",
+    "YEAR": "Year only",
+    "APPROXIMATE": "About this year",
+    "EXACT": "Exact date",
+    "day": "Day",
+    "month": "Month",
+    "monthUnknown": "Not known",
+    "year": "Year",
+    "hint": "Leave the year blank if it is not known.",
+    "errors": {
+      "year": "Enter the year as 4 digits, such as 1950.",
+      "yearNeeded": "Please add the year, or clear the day and month.",
+      "monthNeeded": "Please choose the month, or clear the day.",
+      "noSuchDate": "That date does not exist."
+    }
+  },
+  "issues": {
+    "impossibleTitle": "These details cannot be right:",
+    "unlikelyTitle": "Please check this before saving:",
+    "unlikelyText": "If this is correct, you can save it. Otherwise, change the details above.",
+    "saveAnyway": "It is correct, save it",
+    "DATE_IN_FUTURE": "This date is in the future.",
+    "DEATH_BEFORE_BIRTH": "The death is before the birth.",
+    "OWN_ANCESTOR": "This would make someone their own ancestor.",
+    "THIRD_BIOLOGICAL_PARENT": "Someone cannot have more than two parents by birth.",
+    "CHILD_BEFORE_PARENT": "The child was born before the parent.",
+    "CHILD_AFTER_MOTHERS_DEATH": "The child was born after the mother died.",
+    "PARTNERSHIP_ENDS_BEFORE_START": "The marriage ends before it begins.",
+    "MARRIED_BEFORE_BIRTH": "The marriage is before a partner’s birth.",
+    "ALREADY_PARTNERS": "These two are already recorded as partners.",
+    "YOUNG_PARENT": "A parent was under 13 when the child was born.",
+    "OLDER_MOTHER": "The mother was over 55 when the child was born.",
+    "OLDER_FATHER": "The father was over 80 when the child was born.",
+    "CHILD_LONG_AFTER_FATHERS_DEATH": "The child was born more than 10 months after the father died.",
+    "VERY_LONG_LIFE": "This would be a life of more than 110 years.",
+    "YOUNG_MARRIAGE": "A partner was under 13 at the marriage.",
+    "CLOSE_RELATIVES": "The partners are closely related by birth.",
+    "POSSIBLE_DUPLICATE": "These two may be the same person."
   }
 }

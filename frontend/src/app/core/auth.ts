@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { DOCUMENT, Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
@@ -13,7 +13,6 @@ export interface User {
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
-  private readonly document = inject(DOCUMENT);
   private readonly currentUser = signal<User | null>(null);
   readonly user = this.currentUser.asReadonly();
 
@@ -60,11 +59,12 @@ export class AuthService {
     return this.post('reset-password', { email, code, newPassword });
   }
 
-  private async post<T = void>(path: string, body: object): Promise<T> {
-    // Angular copies this cookie into the X-XSRF-TOKEN header.
-    if (!this.document.cookie.includes('XSRF-TOKEN=')) {
-      await firstValueFrom(this.http.get('/api/auth/csrf'));
-    }
+  /** The server no longer knows this session. */
+  sessionEnded(): void {
+    this.currentUser.set(null);
+  }
+
+  private post<T = void>(path: string, body: object): Promise<T> {
     return firstValueFrom(this.http.post<T>(`/api/auth/${path}`, body));
   }
 }

@@ -12,6 +12,15 @@ let nextId = 0;
   template: `
     <label [for]="id">{{ label() | transloco }}</label>
     <div class="box">
+      @if (type() === 'multiline') {
+        <textarea
+          [id]="id"
+          rows="5"
+          [formControl]="control()"
+          [attr.aria-invalid]="error() ? true : null"
+          [attr.aria-describedby]="describedBy()"
+        ></textarea>
+      } @else {
       <input
         [id]="id"
         [type]="inputType()"
@@ -23,6 +32,7 @@ let nextId = 0;
         [attr.aria-invalid]="error() ? true : null"
         [attr.aria-describedby]="describedBy()"
       />
+      }
       @if (type() === 'password') {
         <button
           type="button"
@@ -44,7 +54,8 @@ let nextId = 0;
     :host { display: grid; gap: var(--space-1); }
     label { font-weight: 600; }
     .box { position: relative; }
-    input {
+    input, textarea {
+      display: block;
       width: 100%;
       min-height: 3rem;
       padding: var(--space-2) var(--space-3);
@@ -54,7 +65,8 @@ let nextId = 0;
       color: inherit;
       font: inherit;
     }
-    input[aria-invalid] { border-color: var(--sindoor); border-width: 2px; }
+    textarea { resize: vertical; }
+    input[aria-invalid], textarea[aria-invalid] { border-color: var(--sindoor); border-width: 2px; }
     input:has(+ button) { padding-right: 5.5rem; }
     .code { font-size: 1.5rem; font-variant-numeric: tabular-nums; letter-spacing: 0.35em; }
     button {
@@ -76,8 +88,8 @@ let nextId = 0;
 export class Field {
   readonly control = input.required<FormControl<string>>();
   readonly label = input.required<string>();
-  readonly type = input<'text' | 'email' | 'password' | 'code'>('text');
-  readonly autocomplete = input.required<string>();
+  readonly type = input<'text' | 'email' | 'password' | 'code' | 'multiline'>('text');
+  readonly autocomplete = input('off');
   readonly hint = input<string>();
 
   protected readonly id = `field-${nextId++}`;
