@@ -1,49 +1,10 @@
-// Creates a sample account with an invented family for local development.
+// Creates sample accounts and an invented family for local development.
 // Needs the site running (bash scripts/start.sh). Run: node scripts/seed.mjs
-// Every name here is made up. The account exists only in your local database.
+// Every name here is made up. The accounts exist only in your local database.
+// Logins: sample@example.test (owner), moderator@example.test and admin@example.test.
+// The password for all three is: sample family tree
+import { ADMIN, MODERATOR, OWNER, appoint, signIn } from './dev-client.mjs';
 import { portrait } from './portraits.mjs';
-
-const API = 'http://localhost:8080/api';
-const MAIL = 'http://localhost:8025/api/v1';
-const ACCOUNT = { name: 'Sample Owner', email: 'sample@example.test', password: 'sample family tree' };
-
-const cookies = new Map();
-async function call(method, path, body, { allow = [] } = {}) {
-  const upload = body instanceof FormData;
-  const response = await fetch(API + path, {
-    method,
-    headers: {
-      ...(upload ? {} : { 'Content-Type': 'application/json' }),
-      Cookie: [...cookies].map(([name, value]) => `${name}=${value}`).join('; '),
-      'X-XSRF-TOKEN': cookies.get('XSRF-TOKEN') ?? '',
-    },
-    body: upload ? body : body && JSON.stringify(body),
-  });
-  for (const cookie of response.headers.getSetCookie()) {
-    const [, name, value] = /^([^=]+)=([^;]*)/.exec(cookie);
-    cookies.set(name, value);
-  }
-  const text = await response.text();
-  if (!response.ok && !allow.includes(response.status)) throw new Error(`${method} ${path}: ${response.status} ${text}`);
-  return { status: response.status, body: text ? JSON.parse(text) : null };
-}
-
-async function signIn() {
-  await call('GET', '/auth/csrf');
-  const login = await call('POST', '/auth/login', ACCOUNT, { allow: [401] });
-  if (login.status === 200) return;
-  await call('POST', '/auth/register', ACCOUNT);
-  for (let attempt = 0; attempt < 20; attempt++) {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    const found = await (await fetch(`${MAIL}/search?query=to:${ACCOUNT.email}`)).json();
-    const code = found.messages[0]?.Subject.match(/^\d{6}/)?.[0];
-    if (code) {
-      await call('POST', '/auth/verify-email', { ...ACCOUNT, code });
-      return;
-    }
-  }
-  throw new Error('The confirmation email did not arrive');
-}
 
 const year = (value) => ({ year: value, precision: 'YEAR' });
 const about = (value) => ({ year: value, precision: 'APPROXIMATE' });
@@ -51,11 +12,18 @@ const exact = (y, month, day) => ({ year: y, month, day, precision: 'EXACT' });
 const M = 'MALE';
 const F = 'FEMALE';
 
-await signIn();
+const call = await signIn(OWNER);
 const existing = (await call('GET', '/trees')).body.find(({ familyName }) => familyName === 'Kamalpuri');
 const tree = existing?.id ?? (await plantTree());
 await addPortraits(tree);
-console.log(`Done: http://localhost:4200/trees/${tree}  (the login is at the top of scripts/seed.mjs)`);
+
+// A moderator for the family's district, with the tree waiting in their queue
+const { districtId, status } = (await call('GET', `/trees/${tree}`)).body;
+await signIn(MODERATOR);
+await appoint(await signIn(ADMIN), MODERATOR.email, [districtId]);
+if (status === 'DRAFT') await call('POST', `/trees/${tree}/submit`, { declaration: true });
+
+console.log(`Done: http://localhost:4200/trees/${tree}  (the logins are at the top of scripts/seed.mjs)`);
 
 async function plantTree() {
   const districts = (await call('GET', '/districts')).body;

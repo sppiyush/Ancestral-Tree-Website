@@ -11,6 +11,9 @@ interface PhotoRepository extends JpaRepository<Photo, Long> {
 	@Query("select p from Photo p where p.treeId = :treeId and p.personId = :personId order by p.id")
 	List<Photo> findAllOfPerson(long treeId, long personId);
 
+	@Query("select p from Photo p where p.treeId = :treeId order by p.id")
+	List<Photo> findAllInTree(long treeId);
+
 	@Query("select p from Photo p where p.treeId = :treeId and p.id = :id")
 	Optional<Photo> findInTree(long treeId, long id);
 

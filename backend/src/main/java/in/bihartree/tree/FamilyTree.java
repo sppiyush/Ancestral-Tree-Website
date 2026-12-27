@@ -9,16 +9,17 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Version;
 import java.time.Instant;
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.OptimisticLock;
 import org.hibernate.type.SqlTypes;
 
 @Entity
 public class FamilyTree {
 
-	enum Visibility {
+	public enum Visibility {
 		PRIVATE, MEMBERS, PUBLIC
 	}
 
-	enum Status {
+	public enum Status {
 		DRAFT, SUBMITTED, VERIFIED, CHANGES_REQUESTED
 	}
 
@@ -40,6 +41,12 @@ public class FamilyTree {
 	@Version
 	private int version;
 	private Instant createdAt;
+	private Instant declaredAt;
+	private Instant submittedAt;
+	private Instant verifiedAt;
+	/** Counts changes to the people in the tree. It must not make an open tree form look outdated. */
+	@OptimisticLock(excluded = true)
+	private int revision;
 
 	protected FamilyTree() {
 	}
@@ -55,6 +62,49 @@ public class FamilyTree {
 		this.village = village;
 		this.familyName = familyName;
 		this.ownerRelationship = ownerRelationship;
+	}
+
+	void share(Visibility visibility) {
+		this.visibility = visibility;
+	}
+
+	/** Only reviewed trees can be read without an account. */
+	boolean isOpenToEveryone() {
+		return visibility == Visibility.PUBLIC && status == Status.VERIFIED;
+	}
+
+	/** The owner has just declared that the details are true to the best of their knowledge. */
+	public void submit(Instant now) {
+		declaredAt = now;
+		submitAgain(now);
+	}
+
+	void submitAgain(Instant now) {
+		status = Status.SUBMITTED;
+		submittedAt = now;
+		verifiedAt = null;
+	}
+
+	public void verify(Instant now) {
+		status = Status.VERIFIED;
+		verifiedAt = now;
+	}
+
+	public void requestChanges() {
+		status = Status.CHANGES_REQUESTED;
+		verifiedAt = null;
+	}
+
+	public void familyChanged() {
+		revision++;
+	}
+
+	public int getRevision() {
+		return revision;
+	}
+
+	Instant getVerifiedAt() {
+		return verifiedAt;
 	}
 
 	public Long getId() {
@@ -89,7 +139,7 @@ public class FamilyTree {
 		return visibility;
 	}
 
-	Status getStatus() {
+	public Status getStatus() {
 		return status;
 	}
 

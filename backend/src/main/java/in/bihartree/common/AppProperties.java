@@ -15,6 +15,8 @@ public record AppProperties(
 		@NotBlank @Size(min = 32, message = "must be a random value of at least 32 characters") String codeSecret,
 		/* Not a Path: Spring would read "../data" as a web resource and refuse it. */
 		@NotBlank String photoDir,
+		/* Whoever confirms this address becomes the first admin. Empty means nobody does. */
+		String adminEmail,
 		@NotNull @Valid RateLimit rateLimit) {
 
 	public record RateLimit(
@@ -23,6 +25,7 @@ public record AppProperties(
 			@Positive int registerPerAddress,
 			@Positive int codePerAccount,
 			@Positive int codePerAddress,
-			@Positive int codeCheckPerAddress) {
+			@Positive int codeCheckPerAddress,
+			@Positive int removalPerAddress) {
 	}
 }

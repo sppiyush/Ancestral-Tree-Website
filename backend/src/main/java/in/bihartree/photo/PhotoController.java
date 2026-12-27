@@ -63,7 +63,7 @@ class PhotoController {
 
 	@GetMapping("/people/{personId}/photos")
 	List<PhotoResponse> ofPerson(@PathVariable long personId, @AuthenticationPrincipal CurrentUser user) {
-		return photos.ofPerson(personId, user.id()).stream().map(PhotoResponse::of).toList();
+		return photos.ofPerson(personId, CurrentUser.idOf(user)).stream().map(PhotoResponse::of).toList();
 	}
 
 	@PostMapping(path = "/people/{personId}/photos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -92,7 +92,7 @@ class PhotoController {
 	@GetMapping("/photos/{id}/file")
 	ResponseEntity<Resource> file(@PathVariable long id, @RequestParam(defaultValue = "full") String size,
 			@AuthenticationPrincipal CurrentUser user) {
-		Photo photo = photos.photo(id, user.id());
+		Photo photo = photos.photo(id, CurrentUser.idOf(user));
 		Size wanted = size.equals("thumb") ? Size.THUMB : Size.FULL;
 		return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).cacheControl(CacheControl.noCache().cachePrivate())
 				.eTag(photo.getStorageKey() + '-' + wanted.name().toLowerCase(Locale.ROOT))

@@ -176,7 +176,7 @@ export class TreePage {
             label: years ? `${name}, ${years}` : name,
             name: wrapText(name, CARD.width - 16, 2, nameWidth),
             years: years ? wrapText(years, CARD.width - 12, 2, yearsWidth) : [],
-            known: !!(person.details.nameEn || person.details.nameHi),
+            known: person.hidden || !!(person.details.nameEn || person.details.nameHi),
             living: person.details.lifeStatus === 'LIVING',
             photo: person.photoId ? photoUrl(person.photoId, 'thumb') : null,
           },

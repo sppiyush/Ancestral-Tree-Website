@@ -74,6 +74,11 @@ public record PersonDetails(
 		}
 	}
 
+	PersonDetails withoutGotra() {
+		return new PersonDetails(nameEn, nameHi, gender, birth, birthPlace, death, deathPlace, lifeStatus, occupation,
+				biography, null);
+	}
+
 	String anyName() {
 		return nameEn != null ? nameEn : nameHi;
 	}

@@ -13,7 +13,7 @@ export class Submission {
     }
     if (form.invalid) {
       form.markAllAsTouched();
-      setTimeout(() => (element as HTMLElement | null)?.querySelector<HTMLElement>('input.ng-invalid')?.focus());
+      setTimeout(() => (element as HTMLElement | null)?.querySelector<HTMLElement>('input.ng-invalid, textarea.ng-invalid')?.focus());
       return;
     }
     this.busy.set(true);

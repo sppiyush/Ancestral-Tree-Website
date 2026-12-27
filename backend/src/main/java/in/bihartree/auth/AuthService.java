@@ -3,6 +3,7 @@ package in.bihartree.auth;
 import in.bihartree.auth.AccountMessages.AlreadyRegistered;
 import in.bihartree.auth.AccountMessages.CodeIssued;
 import in.bihartree.common.ApiException;
+import in.bihartree.common.AppProperties;
 import java.time.Clock;
 import java.util.Locale;
 import java.util.Optional;
@@ -30,10 +31,11 @@ class AuthService {
 	private final TransactionTemplate transaction;
 	private final Clock clock;
 	private final String unknownUserHash;
+	private final String adminEmail;
 
 	AuthService(AppUserRepository users, VerificationCodes codes, PasswordEncoder passwords,
 			ApplicationEventPublisher events, FindByIndexNameSessionRepository<? extends Session> sessions,
-			TransactionTemplate transaction, Clock clock) {
+			TransactionTemplate transaction, Clock clock, AppProperties properties) {
 		this.users = users;
 		this.codes = codes;
 		this.passwords = passwords;
@@ -41,6 +43,8 @@ class AuthService {
 		this.sessions = sessions;
 		this.transaction = transaction;
 		this.clock = clock;
+		this.adminEmail = properties.adminEmail() == null || properties.adminEmail().isBlank() ? null
+				: normalise(properties.adminEmail());
 		this.unknownUserHash = passwords.encode("no such user");
 	}
 
@@ -77,11 +81,11 @@ class AuthService {
 	AppUser verifyEmail(String email, String code, String password) {
 		AppUser user = checkPassword(email, password).orElseThrow(AuthService::badCode);
 		if (user.isEmailVerified()) {
-			return user;
+			return withConfiguredRole(user);
 		}
-		return transaction.execute(tx -> codes.redeem(user.getId(), CodePurpose.VERIFY_EMAIL, code)
+		return withConfiguredRole(transaction.execute(tx -> codes.redeem(user.getId(), CodePurpose.VERIFY_EMAIL, code)
 				? Optional.of(verified(user.getId())) : Optional.<AppUser>empty())
-				.orElseThrow(AuthService::badCode); // thrown after commit, so the attempt is counted
+				.orElseThrow(AuthService::badCode)); // thrown after commit, so the attempt is counted
 	}
 
 	void resendCode(String email) {
@@ -96,7 +100,7 @@ class AuthService {
 		if (!user.isEmailVerified()) {
 			throw new ApiException(HttpStatus.FORBIDDEN, "EMAIL_NOT_VERIFIED", "Please confirm your email address first.");
 		}
-		return user;
+		return withConfiguredRole(user);
 	}
 
 	void forgotPassword(String email) {
@@ -124,6 +128,15 @@ class AuthService {
 
 	Optional<AppUser> find(long id) {
 		return users.findById(id);
+	}
+
+	/** The first admin is named in the server's settings, and must have confirmed that address. */
+	private AppUser withConfiguredRole(AppUser user) {
+		if (user.getRole() == Role.ADMIN || !user.isEmailVerified() || !user.getEmail().equals(adminEmail)) {
+			return user;
+		}
+		user.makeAdmin();
+		return users.save(user);
 	}
 
 	private Optional<AppUser> checkPassword(String email, String password) {

@@ -5,3 +5,4 @@ app.rate-limit:
   register-per-address: 5000
   code-per-address: 5000
   code-check-per-address: 5000
+  removal-per-address: 5000

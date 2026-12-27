@@ -35,6 +35,7 @@ app:
   mail-from: ${MAIL_FROM}
   code-secret: ${CODE_SECRET}
   photo-dir: ${PHOTO_DIR:../data/photos}
+  admin-email: ${ADMIN_EMAIL:}
   rate-limit:
     login-per-account: 10
     login-per-address: 100
@@ -42,3 +43,4 @@ app:
     code-per-account: 5
     code-per-address: 30
     code-check-per-address: 60
+    removal-per-address: 5

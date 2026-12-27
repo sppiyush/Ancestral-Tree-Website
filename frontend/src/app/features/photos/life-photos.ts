@@ -54,13 +54,17 @@ import { Photo, lifeInPhotos, photoUrl } from './photo';
         <p>{{ 'photos.none' | transloco }}</p>
       }
     }
-    <p><a class="button button--plain" [routerLink]="link('new')" [queryParams]="{ from: from() }">{{ 'photos.add' | transloco }}</a></p>
+    @if (store.mine()) {
+      <p><a class="button button--plain" [routerLink]="link('new')" [queryParams]="{ from: from() }">{{ 'photos.add' | transloco }}</a></p>
+    }
 
     <dialog #viewer [attr.aria-label]="'photos.viewer' | transloco: { name: store.name(person()) }" (close)="shown.set(null)" (click)="closeOnBackdrop($event)" (keydown.arrowLeft)="step(-1)" (keydown.arrowRight)="step(1)">
       @if (shown(); as photo) {
         <div class="viewer">
           <div class="viewer-bar">
-            <a [routerLink]="link(photo.id)" [queryParams]="{ from: from() }">{{ 'photos.edit' | transloco }}</a>
+            @if (store.mine()) {
+              <a [routerLink]="link(photo.id)" [queryParams]="{ from: from() }">{{ 'photos.edit' | transloco }}</a>
+            }
             <button type="button" class="link-button" (click)="viewer.close()">{{ 'treeView.close' | transloco }}</button>
           </div>
           <img [src]="url(photo.id, 'full')" [width]="photo.width" [height]="photo.height" [alt]="label(photo)" />
@@ -109,6 +113,7 @@ import { Photo, lifeInPhotos, photoUrl } from './photo';
     .viewer { display: grid; gap: var(--space-2); padding: var(--space-2) var(--space-4) var(--space-3); }
     .viewer img { display: block; justify-self: center; width: auto; height: auto; max-width: 100%; max-height: calc(100dvh - 14rem); }
     .viewer-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 2.75rem; }
+    .viewer-bar button:last-child { margin-left: auto; }
     .viewer-bar a { display: inline-flex; align-items: center; min-height: 2.75rem; }
     .viewer-bar button:disabled { visibility: hidden; }
     .about { max-width: 40rem; max-height: 6rem; overflow-y: auto; overflow-wrap: anywhere; }

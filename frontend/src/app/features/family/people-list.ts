@@ -10,9 +10,13 @@ import { FamilyStore } from './family-store';
   imports: [RouterLink, TranslocoPipe],
   template: `
     @if (!store.graph().people.length) {
+      @if (store.mine()) {
       <h1>{{ 'people.emptyTitle' | transloco }}</h1>
       <p>{{ 'people.emptyText' | transloco }}</p>
       <p><a class="button" routerLink="people/new" [queryParams]="{ from: 'tree' }">{{ 'people.addFirst' | transloco }}</a></p>
+      } @else {
+        <h1>{{ 'people.nobody' | transloco }}</h1>
+      }
     } @else {
       <h1>{{ 'people.heading' | transloco }}</h1>
       <div class="top">
@@ -25,14 +29,16 @@ import { FamilyStore } from './family-store';
         @for (row of rows(); track row.person.id) {
           <li>
             <a [routerLink]="['people', row.person.id]">{{ store.name(row.person) }}</a>
-            <span>{{ row.years }}</span>
+            <span>{{ row.years }}{{ store.tree()?.status === 'VERIFIED' && row.person.reviewState === 'NEEDS_REVIEW' ? ' · ' + ('review.personWaiting' | transloco) : '' }}</span>
             <span class="relation">{{ row.key ? (row.key | transloco: { names: row.names }) : '' }}</span>
           </li>
         } @empty {
           <li>{{ 'people.noMatch' | transloco }}</li>
         }
       </ul>
-      <p>{{ 'people.addHint' | transloco }} <a routerLink="people/new">{{ 'people.addOther' | transloco }}</a></p>
+      @if (store.mine()) {
+        <p>{{ 'people.addHint' | transloco }} <a routerLink="people/new">{{ 'people.addOther' | transloco }}</a></p>
+      }
     }
   `,
   styles: `

@@ -26,6 +26,9 @@ export interface DeletionImpact {
   splitsFamily: boolean;
 }
 
+/** The type is left out next to a living person. Pages then show an ordinary link and say nothing more. */
+type ServerGraph = Omit<Graph, 'parentLinks'> & { parentLinks: (Omit<ParentLink, 'type'> & { type: ParentType | null })[] };
+
 /** The tree being viewed. Each change saves, then loads the family again so every page agrees. */
 @Injectable()
 export class FamilyStore {
@@ -36,6 +39,8 @@ export class FamilyStore {
 
   readonly tree = signal<Tree | null>(null);
   readonly graph = signal<Graph>({ people: [], partnerships: [], parentLinks: [] });
+  /** Only owners change a tree. The server checks this too. */
+  readonly mine = computed(() => this.tree()?.viewer === 'OWNER');
   readonly index = computed(() => new FamilyIndex(this.graph()));
   /** People whose descendants are hidden in the drawing. */
   readonly collapsed = signal<ReadonlySet<number>>(new Set());
@@ -53,9 +58,9 @@ export class FamilyStore {
     try {
       const [tree, graph] = await Promise.all([
         firstValueFrom(this.http.get<Tree>(`/api/trees/${this.treeId}`)),
-        firstValueFrom(this.http.get<Graph>(`/api/trees/${this.treeId}/graph`)),
+        firstValueFrom(this.http.get<ServerGraph>(`/api/trees/${this.treeId}/graph`)),
       ]);
-      this.graph.set(graph);
+      this.graph.set({ ...graph, parentLinks: graph.parentLinks.map((link) => ({ ...link, type: link.type ?? 'BIOLOGICAL' })) });
       this.tree.set(tree);
     } catch (error) {
       const status = error instanceof HttpErrorResponse ? error.status : 0;
@@ -66,6 +71,9 @@ export class FamilyStore {
 
   /** The words shown for a person everywhere, in the reader's language. */
   name(person: Person | null | undefined): string {
+    if (person?.hidden) {
+      return this.transloco.translate('person.lifeStatuses.LIVING', {}, this.language.current());
+    }
     const name = person ? nameOf(person.details, this.language.current()) : null;
     return name ?? this.transloco.translate('person.nameNotKnown', {}, this.language.current());
   }

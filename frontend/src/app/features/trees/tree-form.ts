@@ -29,6 +29,9 @@ import { DistrictPicker } from './district-picker';
         <app-field label="treeForm.village" [control]="form.controls.village" />
         <app-field label="treeForm.block" [control]="form.controls.block" />
         <app-field label="treeForm.ownerRelationship" hint="treeForm.ownerRelationshipHint" [control]="form.controls.ownerRelationship" />
+        @if (tree()?.status === 'VERIFIED') {
+          <p>{{ 'treeForm.reviewAgain' | transloco }}</p>
+        }
         <app-notice [text]="message() ? (message()! | transloco) : null" />
         <div class="actions">
           <button class="button" [attr.aria-disabled]="submission.busy()">{{ (tree() ? 'common.save' : 'treeForm.submit') | transloco }}</button>
