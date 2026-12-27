@@ -23,7 +23,6 @@ public class AppUser {
 	@JdbcTypeCode(SqlTypes.VARCHAR)
 	private Role role = Role.USER;
 	private Instant emailVerifiedAt;
-	private String familyRelationship;
 	private Instant createdAt;
 
 	protected AppUser() {

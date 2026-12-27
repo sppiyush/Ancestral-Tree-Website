@@ -4,7 +4,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 
 @Entity
-class District {
+public class District {
 
 	@Id
 	private Integer id;

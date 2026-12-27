@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -24,7 +25,14 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
 	@ExceptionHandler
 	ResponseEntity<ProblemDetail> handle(ApiException e) {
-		return ResponseEntity.status(e.status()).body(Problems.of(e.status(), e.code(), e.getMessage()));
+		ProblemDetail problem = Problems.of(e.status(), e.code(), e.getMessage());
+		e.details().forEach(problem::setProperty);
+		return ResponseEntity.status(e.status()).body(problem);
+	}
+
+	@ExceptionHandler
+	ResponseEntity<ProblemDetail> handle(OptimisticLockingFailureException e) {
+		return handle(ApiException.stale());
 	}
 
 	@ExceptionHandler
