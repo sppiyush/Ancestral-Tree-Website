@@ -26,6 +26,7 @@ export interface CardText {
   years: string[];
   known: boolean;
   living: boolean;
+  photo: string | null;
 }
 
 const MOTIFS: MotifName[] = ['lotus', 'fish', 'bird', 'bamboo'];
@@ -41,6 +42,7 @@ const COMFORTABLE = 0.85;
   host: { '(keydown)': 'move($event)' },
   template: `
     <svg #svg role="group" [attr.aria-label]="'treeView.drawing' | transloco">
+      <defs><clipPath id="portrait"><circle cx="68" cy="43" r="30" /></clipPath></defs>
       <g [attr.transform]="transform().toString()">
         @for (family of visibleFamilies(); track family.key) {
           <g class="branch">
@@ -81,7 +83,12 @@ const COMFORTABLE = 0.85;
                 <g [attr.transform]="'translate(0 ' + (4 - texts().get(card.id)!.name.length - texts().get(card.id)!.years.length) * 5 + ')'">
                   <circle class="ring" cx="68" cy="43" r="34" />
                   <circle class="ring inner" cx="68" cy="43" r="30" />
-                  <g [app-motif]="motif(card.id)" transform="translate(48 23) scale(0.62)" />
+                  @if (texts().get(card.id)!.photo; as photo) {
+                    <image [attr.href]="photo" x="38" y="13" width="60" height="60" preserveAspectRatio="xMidYMin slice" clip-path="url(#portrait)" />
+                    <circle class="edge" cx="68" cy="43" r="30" />
+                  } @else {
+                    <g [app-motif]="motif(card.id)" transform="translate(48 23) scale(0.62)" />
+                  }
                   @for (line of texts().get(card.id)!.name; track $index) {
                     <text class="name" x="68" [attr.y]="96 + $index * 18">{{ line + ' ' }}</text>
                   }
@@ -135,6 +142,7 @@ const COMFORTABLE = 0.85;
     .card:focus-visible .frame, .badge:focus-visible rect { stroke: var(--leaf); stroke-width: 5; }
     .ring { fill: var(--rice); stroke: var(--kajal); stroke-width: 1.6; }
     .inner { fill: var(--paper); stroke-width: 1; }
+    .edge { fill: none; stroke: var(--kajal); stroke-width: 1; }
     .living .ring { stroke: var(--leaf); stroke-width: 2.4; }
     .name { font: 400 17px var(--font-display); }
     .years { font: 400 14px var(--font-body); }

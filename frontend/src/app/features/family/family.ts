@@ -32,6 +32,8 @@ export interface Person {
   id: number;
   version: number;
   details: PersonDetails;
+  /** The photo for their card. */
+  photoId: number | null;
 }
 
 export interface PartnershipDetails {

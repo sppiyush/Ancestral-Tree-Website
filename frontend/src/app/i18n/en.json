@@ -111,7 +111,13 @@
     "NOT_FOUND": "We could not find that. It may have been deleted.",
     "SAME_PERSON": "Please choose two different people.",
     "ALREADY_PARENT": "This parent is already recorded.",
-    "CHOOSE_PERSON": "Please choose a person."
+    "CHOOSE_PERSON": "Please choose a person.",
+    "PHOTO_TOO_LARGE": "Photos can be up to 5 MB. Please choose a smaller one.",
+    "PHOTO_WRONG_TYPE": "Please choose a JPEG or PNG photo.",
+    "PHOTO_UNREADABLE": "We could not open this photo. The file may be damaged. Please try another copy.",
+    "PHOTO_TOO_MANY_PIXELS": "This picture is too large to open. Please choose a smaller version.",
+    "PHOTO_IN_FUTURE": "The date of the photo is in the future.",
+    "PHOTO_BEFORE_BIRTH": "A photo cannot be from before the person was born. Check the date of the photo and the date of birth."
   },
   "common": {
     "cancel": "Cancel",
@@ -268,6 +274,7 @@
     "parents": "{{name}} (parent)",
     "partners": "{{name}} (partner)",
     "children": "{{name}} (child)",
+    "photos": "These photos will be deleted too: {{count}}.",
     "splits": "This person joins two parts of the family.",
     "keepPlace": "You can remove their details but keep their place, so both parts stay connected.",
     "clear": "Remove details, keep place",
@@ -367,5 +374,45 @@
       "ADOPTED": "adopted",
       "STEP": "step"
     }
+  },
+  "photos": {
+    "heading": "Their life in photos",
+    "none": "No photos yet.",
+    "add": "Add a photo",
+    "edit": "Edit photo",
+    "birth": "Born {{date}}",
+    "death": "Died {{date}}",
+    "undated": "Date not known",
+    "viewer": "Photos of {{name}}",
+    "previous": "Previous",
+    "next": "Next",
+    "position": "{{number}} of {{count}}",
+    "addHeading": "Add a photo of {{name}}",
+    "editHeading": "Edit photo of {{name}}",
+    "preview": "The photo you chose",
+    "choose": "Choose a photo",
+    "chooseAnother": "Choose a different photo",
+    "fileHint": "JPEG or PNG, up to 5 MB. We remove hidden details such as where it was taken.",
+    "fileNeeded": "Please choose a photo first.",
+    "taken": "When it was taken",
+    "stage": "Life stage",
+    "stages": {
+      "INFANCY": "Baby",
+      "CHILDHOOD": "Childhood",
+      "YOUTH": "Youth",
+      "ADULTHOOD": "Adult",
+      "LATER_LIFE": "Later life"
+    },
+    "stageUnknown": "Not sure",
+    "caption": "Caption",
+    "captionHint": "Where was it, and who else is in it?",
+    "profile": "Show this photo on their card in the tree",
+    "submit": "Add photo",
+    "saving": "Saving…",
+    "delete": "Delete this photo",
+    "deleteWarning": "This deletes the photo from the website for good. It cannot be undone.",
+    "keep": "Keep it",
+    "missing": "We could not find that photo",
+    "back": "Back to this person"
   }
 }
