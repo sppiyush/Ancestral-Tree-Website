@@ -1,30 +1,5 @@
-import AxeBuilder from '@axe-core/playwright';
-import { APIRequestContext, Page, expect, test } from '@playwright/test';
-import { randomUUID } from 'node:crypto';
-
-const PASSWORD = 'a long enough password';
-const newEmail = () => `${randomUUID()}@example.test`;
-
-async function newestCode(request: APIRequestContext, email: string, count = 1): Promise<string> {
-  let subject = '';
-  await expect(async () => {
-    const found = await (await request.get(`http://localhost:8025/api/v1/search?query=to:${email}`)).json();
-    expect(found.messages.length).toBe(count);
-    subject = found.messages[0].Subject;
-  }).toPass({ timeout: 10_000 });
-  return subject.slice(0, 6);
-}
-
-async function register(page: Page, request: APIRequestContext, email: string) {
-  await page.goto('/register');
-  await page.getByLabel('Your name').fill('Asha Devi');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await page.getByLabel('6-digit code').fill(await newestCode(request, email));
-  await page.getByRole('button', { name: 'Confirm email' }).click();
-  await expect(page.getByRole('heading', { name: 'Welcome, Asha Devi' })).toBeVisible();
-}
+import { expect, test } from '@playwright/test';
+import { PASSWORD, expectGoodPage, newEmail, newestCode, register } from './helpers';
 
 test('register, confirm, stay logged in, log out, log in', async ({ page, request, context }) => {
   const email = newEmail();
@@ -54,6 +29,7 @@ test('reset a forgotten password', async ({ page, request }) => {
 
   await page.goto('/login');
   await page.getByRole('link', { name: 'Forgot password?' }).click();
+  await expect(page.getByRole('heading', { name: 'Reset your password' })).toBeVisible();
   await page.getByLabel('Email').fill(email);
   await page.getByRole('button', { name: 'Send code' }).click();
   await page.getByLabel('6-digit code').fill(await newestCode(request, email, 2));
@@ -77,12 +53,7 @@ for (const language of ['en', 'hi']) {
       if (path === '/') {
         await expect(page.locator('.districts li')).toHaveCount(38);
       }
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-      expect(overflow).toBeLessThanOrEqual(0);
-      const results = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-        .analyze();
-      expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
+      await expectGoodPage(page);
     });
   }
 }
