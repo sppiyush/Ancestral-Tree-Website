@@ -49,10 +49,20 @@ Backend packages: `auth`, `district`, `tree`, `person`, `photo`, `review`, `priv
 
 This is the most important backend rule. Controllers never load a tree, person or photo directly.
 
-1. `TreeAccess` works out the viewer's role for a tree: `OWNER`, `MODERATOR` (assigned to that district), `MEMBER`, `VISITOR` or `NONE`. `NONE` returns 404, so a guessed ID does not confirm that a tree exists.
+1. `TreeAccess` works out the viewer's role for a tree: `OWNER`, `MODERATOR` (assigned to that district, and only once the owner has submitted the tree), `MEMBER`, `VISITOR` or `NONE`. `NONE` returns 404, so a guessed ID does not confirm that a tree exists.
 2. `PersonView` builds the response for that role. Entities are never returned as JSON.
 
 Search, duplicate warnings, exports, photos and error messages all go through the same gate.
+
+Decisions made in Phase 5:
+
+- Roles and districts are read from the database on every request, so a removed moderator loses access at once. An admin gets no access to family trees by being an admin.
+- Someone whose life status is unknown counts as living, unless they were born more than 110 years ago.
+- `family_tree.revision` goes up with every change to the family. A moderator sends the revision they read, so they cannot approve something they have not seen.
+- In a verified tree, a person goes back for review when their name, dates or parents differ from `verified_facts`. Changing the district, family name, village or block sends the whole tree back.
+- Only a verified tree can be public. If it stops being verified, it is open only to people who are logged in until it is reviewed again.
+- Closing a removal request erases its message and email address.
+- The first admin is the confirmed account whose address is in `ADMIN_EMAIL`.
 
 ## 3. Schema
 
@@ -238,11 +248,11 @@ All paths start with `/api`. Errors use the standard problem format (RFC 9457) w
 | People | `POST /trees/{id}/people` (optionally with a relationship, saved together); `GET, PUT, DELETE /people/{id}`; `GET /people/{id}/deletion-impact` | 2 |
 | Relationships | `POST /trees/{id}/partnerships`; `PUT, DELETE /partnerships/{id}`; `POST /trees/{id}/parent-links`; `PUT, DELETE /parent-links/{id}` | 2 |
 | Photos | `GET, POST /people/{id}/photos`; `PUT, DELETE /photos/{id}`; `GET /photos/{id}/file?size=thumb\|full` | 4 |
-| Review | `POST /trees/{id}/submit`; `GET /moderation/queue`; `POST /moderation/trees/{id}/verify`, `/request-changes`; `POST /moderation/people/{id}/verify`; `GET /trees/{id}/review-events` | 5 |
-| Admin | `GET /admin/users`; `PATCH /admin/users/{id}`; `PUT /admin/users/{id}/districts`; `GET /admin/removal-requests`; `PATCH /admin/removal-requests/{id}` | 5 |
-| Privacy | `GET /account/export`; `DELETE /account`; `POST /removal-requests` (no login needed) | 5 |
+| Review | `POST /trees/{id}/submit`; `PUT /trees/{id}/visibility`; `GET /moderation/queue`; `GET /moderation/trees/{id}`; `POST /moderation/trees/{id}/verify`, `/request-changes`; `POST /moderation/trees/{id}/people/{personId}/verify`; `GET /trees/{id}/review-events` | 5 |
+| Admin | `GET /admin/users`; `PUT /admin/users/{id}` (role and districts); `GET /admin/removal-requests`; `PUT /admin/removal-requests/{id}` | 5 |
+| Privacy | `GET /account/export`; `POST /account/delete` (needs the password); `POST /removal-requests` (no login needed) | 5 |
 
-`/trees/{id}/graph` returns all people and links in one response, already filtered for the viewer. Until Phase 5 adds sharing, only the owner can open a tree. The app searches this response for names, so there is no separate search endpoint.
+`/trees/{id}/graph` returns all people and links in one response, already filtered for the viewer. The app searches this response for names, so there is no separate search endpoint.
 
 ## 5. Pages
 
@@ -257,8 +267,8 @@ All paths start with `/api`. Errors use the standard problem format (RFC 9457) w
 | Add or edit person | `/trees/:id/people/new`, `/trees/:id/people/:personId/edit` | Owner | 2 |
 | Connect two people already in the tree; delete a person | `/trees/:id/people/:personId/connect`, `/delete` | Owner | 2 |
 | Person profile | `/trees/:id/people/:personId` | By visibility | page in 2, panel or bottom sheet over the tree in 3, photos in 4 |
-| Submit for review | `/trees/:id/submit` | Owner | 5 |
-| Moderator queue and review | `/moderation`, `/moderation/trees/:id` | Moderator | 5 |
+| Sharing and review | `/trees/:id/share` | Owner | 5 |
+| Moderator queue and review | `/moderation`, `/trees/:id/review` | Moderator | 5 |
 | Admin | `/admin` | Admin | 5 |
 | Account and privacy | `/account` | Signed in | 5 |
 | Ask for my details to be removed | `/removal-request` | Everyone | 5 |
