@@ -6,7 +6,7 @@ A website where families from Bihar's 38 districts record their ancestral tree a
 - `docs/PLAN.md`: schema, API, pages, layout approach, risks. Update it when a decision changes.
 - `docs/DEPLOYMENT.md`: running the real website, backups and restore.
 
-**Status: Phases 1 to 5 approved. Phase 6 in progress.** Work one phase at a time and stop for approval after each. Update this line when a phase is approved.
+**Status: all six phases approved. The brief is complete.** Agree any new feature with the owner before building it.
 
 ## Stack
 
