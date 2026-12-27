@@ -9,7 +9,11 @@
     "register": "Register",
     "logout": "Log out",
     "trees": "My trees",
-    "language": "Language"
+    "language": "Language",
+    "moderation": "Reviews",
+    "admin": "Admin",
+    "account": "Account",
+    "removal": "Ask us to remove your details"
   },
   "titles": {
     "landing": "Record your family's ancestry",
@@ -20,7 +24,13 @@
     "trees": "My trees",
     "notFound": "Page not found",
     "newTree": "Start a family tree",
-    "tree": "Family tree"
+    "tree": "Family tree",
+    "share": "Sharing and review",
+    "review": "Review a tree",
+    "moderation": "Trees to review",
+    "admin": "Admin",
+    "account": "Your account",
+    "removal": "Ask us to remove your details"
   },
   "landing": {
     "heading": "Start with the oldest name your family remembers",
@@ -31,9 +41,9 @@
     "partialTitle": "You do not need to know everything",
     "partialText": "“About 1920” is a good answer. So is leaving a date blank. Add what you know now, and fill in the rest after you have asked your elders.",
     "privateTitle": "Private until you decide otherwise",
-    "privateText": "A new tree can be seen only by you and the moderators for its district. If you share it, living relatives still appear only as “Living”.",
+    "privateText": "A new tree can be seen only by you. Moderators for its district see it once you ask for a review. If you share it, living relatives still appear only as “Living”.",
     "checkedTitle": "Reviewed by people, not by a computer",
-    "checkedText": "When your tree is ready, a moderator for your district reviews it. The badge says who checked it, and when.",
+    "checkedText": "When your tree is ready, a moderator for your district reviews it. The badge says what was checked, and when.",
     "districtsTitle": "All 38 districts of Bihar",
     "districtsError": "We could not load the districts.",
     "retry": "Try again"
@@ -117,7 +127,13 @@
     "PHOTO_UNREADABLE": "We could not open this photo. The file may be damaged. Please try another copy.",
     "PHOTO_TOO_MANY_PIXELS": "This picture is too large to open. Please choose a smaller version.",
     "PHOTO_IN_FUTURE": "The date of the photo is in the future.",
-    "PHOTO_BEFORE_BIRTH": "A photo cannot be from before the person was born. Check the date of the photo and the date of birth."
+    "PHOTO_BEFORE_BIRTH": "A photo cannot be from before the person was born. Check the date of the photo and the date of birth.",
+    "EMPTY_TREE": "Add at least one person to the tree first.",
+    "NOT_REVIEWED_YET": "Only a tree that a moderator has reviewed can be public.",
+    "WRONG_PASSWORD": "That password is not right.",
+    "NOT_ALLOWED": "You do not have permission to do that.",
+    "OWN_ACCOUNT": "You cannot change your own role.",
+    "NOT_CONFIRMED": "This person has not confirmed their email address yet."
   },
   "common": {
     "cancel": "Cancel",
@@ -136,7 +152,12 @@
       "SUBMITTED": "Waiting for review",
       "VERIFIED": "Reviewed",
       "CHANGES_REQUESTED": "Changes requested"
-    }
+    },
+    "sharing": "Sharing and review",
+    "review": "Review this tree",
+    "notYours": "You cannot open this page for this tree",
+    "livingHidden": "Living people appear only as “Living”.",
+    "askRemoval": "Ask us to remove your details"
   },
   "treeForm": {
     "heading": "Start a family tree",
@@ -156,7 +177,8 @@
     "deleteConfirm": "Type the family name to confirm",
     "deleteName": "Family name: {{name}}",
     "deleteMismatch": "That does not match the family name.",
-    "delete": "Delete tree permanently"
+    "delete": "Delete tree permanently",
+    "reviewAgain": "If you change the district, family name, village or block, a moderator needs to review the tree again."
   },
   "districts": {
     "label": "District",
@@ -176,7 +198,8 @@
     "partnerOf": "Partner of {{names}}",
     "parentOf": "Parent of {{names}}",
     "addHint": "To add a relative, open a person first.",
-    "addOther": "Add someone who is not connected yet"
+    "addOther": "Add someone who is not connected yet",
+    "nobody": "Nobody has been added to this tree yet"
   },
   "person": {
     "nameNotKnown": "Name not known",
@@ -232,7 +255,8 @@
     "childNotes": {
       "ADOPTED": "adopted",
       "STEP": "stepchild"
-    }
+    },
+    "livingHidden": "This person is living, so only the tree’s owner and the district’s moderators can see their details."
   },
   "addPerson": {
     "first": "Add the first person",
@@ -414,5 +438,125 @@
     "keep": "Keep it",
     "missing": "We could not find that photo",
     "back": "Back to this person"
+  },
+  "review": {
+    "badge": "Reviewed by a district moderator",
+    "badgeText": "A volunteer moderator for {{district}} reviewed this tree on {{date}}. They checked that names, dates and parents fit together and are plausible. No documents were checked, so this is not official proof.",
+    "waiting": "People awaiting review: {{count}}",
+    "notReviewed": "Not reviewed by a moderator yet",
+    "personWaiting": "Changed since the review",
+    "history": "Review history",
+    "events": {
+      "SUBMITTED": "Sent for review",
+      "VERIFIED": "Reviewed and approved",
+      "CHANGES_REQUESTED": "Changes requested",
+      "PERSON": "Change approved: {{name}}"
+    }
+  },
+  "sharing": {
+    "heading": "Sharing and review",
+    "review": "Review by a moderator",
+    "about": {
+      "DRAFT": "When the tree is ready, send it to a moderator for your district. They check that the details fit together, and may contact you by email. They will see everything in the tree, including living relatives.",
+      "SUBMITTED": "Your tree is waiting for a moderator. You can keep working on it.",
+      "VERIFIED": "A moderator has reviewed this tree. If you change someone’s name, dates or parents, that person goes back for review.",
+      "CHANGES_REQUESTED": "Make the changes in the tree, then send it again."
+    },
+    "changesTitle": "The moderator asked for changes",
+    "declaration": "The details I have entered are true to the best of my knowledge.",
+    "declarationNeeded": "Please tick the box to confirm this first.",
+    "submit": "Send for review",
+    "submitted": "Your tree has been sent for review.",
+    "who": "Who can see this tree",
+    "options": {
+      "PRIVATE": "Only you",
+      "MEMBERS": "Anyone who is logged in",
+      "PUBLIC": "Anyone"
+    },
+    "optionTexts": {
+      "PRIVATE": "Your district’s moderators can also see it once you send it for review.",
+      "MEMBERS": "People with an account can open it if they have the link.",
+      "PUBLIC": "No account needed. Available once a moderator has reviewed the tree."
+    },
+    "publicPaused": "This tree is set to public, but it needs a review first. Until then, only people who are logged in can open it.",
+    "reminder": "Living people’s names, dates and photos are hidden from others. Life stories and photo captions of people who have died are shown, so check that they do not name living relatives.",
+    "save": "Save who can see it",
+    "saved": "Saved.",
+    "link": "Link to share"
+  },
+  "moderate": {
+    "queue": "Trees to review",
+    "wholeTree": "Whole tree, people: {{count}}",
+    "empty": "Nothing is waiting for you.",
+    "heading": "Review this tree",
+    "intro": "Please check that:",
+    "steps": {
+      "fit": "names, dates and parents fit together",
+      "plausible": "nothing looks invented or copied from another family",
+      "contact": "anything unclear has been answered by the person who sent it"
+    },
+    "submitter": "Sent by {{name}}.",
+    "open": "Look at the tree",
+    "doubts": "Unusual details",
+    "doubtsText": "The owner has confirmed that these are right.",
+    "changed": "Changed since the last review",
+    "new": "Added since the last review.",
+    "was": "Before:",
+    "now": "Now:",
+    "blank": "blank",
+    "approvePerson": "Approve this change",
+    "approveHeading": "If everything looks right",
+    "approveText": "The tree will show a badge saying that a district moderator reviewed it today.",
+    "approve": "Approve the tree",
+    "askHeading": "If something needs to change",
+    "reason": "What needs to change?",
+    "reasonHint": "The owner will see this message.",
+    "ask": "Ask for changes"
+  },
+  "admin": {
+    "heading": "Admin",
+    "requests": "Requests to remove details",
+    "requestsText": "Contact the tree’s owner, or the person who wrote, by email. Closing a request erases its message and email address.",
+    "noRequests": "No open requests.",
+    "aboutTree": "About the {{family}} family (tree {{id}}), owned by {{owner}}:",
+    "done": "Mark as done",
+    "decline": "Close without removing",
+    "users": "People with an account",
+    "search": "Search by name or email",
+    "find": "Search",
+    "role": "Role",
+    "roles": {
+      "USER": "Member",
+      "MODERATOR": "Moderator",
+      "ADMIN": "Admin"
+    },
+    "unconfirmed": "email not confirmed",
+    "districts": "Districts to moderate",
+    "districtNeeded": "Please choose at least one district."
+  },
+  "account": {
+    "heading": "Your account",
+    "password": "Change your password",
+    "privacy": "Your privacy",
+    "privacyText": "New trees can be seen only by you. You choose who else sees each one on its “Sharing and review” page. Living people appear to others only as “Living”.",
+    "export": "Download your data",
+    "exportText": "You get one ZIP file with all your trees, the people in them and their photos.",
+    "exportButton": "Download my data",
+    "exporting": "Preparing…",
+    "delete": "Delete your account",
+    "deleteText": "This permanently deletes your account, your trees, and every person and photo in them. It cannot be undone. Download your data first if you want to keep a copy.",
+    "deleteStart": "Delete my account…",
+    "deleteConfirm": "Enter your password to confirm",
+    "deleteButton": "Delete everything for good"
+  },
+  "removal": {
+    "heading": "Ask us to remove your details",
+    "intro": "If a family tree on this website includes you, or someone you speak for, tell us what to remove. You do not need an account.",
+    "email": "Your email",
+    "emailHint": "We use it only to answer you, and erase it when the request is closed.",
+    "details": "What should we remove?",
+    "detailsHint": "Give the name of the person and the family, or paste a link to the tree. Please do not send ID documents or ID numbers.",
+    "submit": "Send request",
+    "sent": "Thank you. We have your request and will answer by email."
   }
 }

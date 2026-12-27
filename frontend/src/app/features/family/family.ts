@@ -34,6 +34,10 @@ export interface Person {
   details: PersonDetails;
   /** The photo for their card. */
   photoId: number | null;
+  /** Null for hidden people. */
+  reviewState: 'NOT_REVIEWED' | 'VERIFIED' | 'NEEDS_REVIEW' | null;
+  /** A living person whose details the server left out for this viewer. */
+  hidden: boolean;
 }
 
 export interface PartnershipDetails {
@@ -64,6 +68,9 @@ export interface Graph {
   parentLinks: ParentLink[];
 }
 
+export type Visibility = 'PRIVATE' | 'MEMBERS' | 'PUBLIC';
+export type Viewer = 'OWNER' | 'MODERATOR' | 'MEMBER' | 'VISITOR';
+
 export interface Tree {
   id: number;
   districtId: number;
@@ -72,8 +79,14 @@ export interface Tree {
   familyName: string;
   ownerRelationship: string | null;
   status: 'DRAFT' | 'SUBMITTED' | 'VERIFIED' | 'CHANGES_REQUESTED';
+  visibility: Visibility;
   version: number;
   people: number;
+  /** Who the person looking at it is to this tree. */
+  viewer: Viewer;
+  /** People changed since the review. */
+  waiting: number;
+  verifiedAt: string | null;
 }
 
 export interface Relation {
@@ -113,6 +126,11 @@ export function dateText(date: PartialDate, language: Language): string | null {
     new Date(2000, date.month - 1, 1),
   );
   return [date.day, month, date.year].filter((part) => part !== null).join(' ');
+}
+
+/** The day something happened on the website, such as "27 December 2026". */
+export function dayText(when: string, language: Language): string {
+  return new Intl.DateTimeFormat(language === 'hi' ? 'hi-IN' : 'en-IN', { dateStyle: 'long' }).format(new Date(when));
 }
 
 function yearText(date: PartialDate, language: Language): string | null {

@@ -26,12 +26,18 @@ import { photoUrl } from '../photos/photo';
         @if (span()) {
           <p class="span">{{ span() }}</p>
         }
+        @if (store.tree()?.status === 'VERIFIED' && person.reviewState === 'NEEDS_REVIEW') {
+          <p class="note">{{ 'review.personWaiting' | transloco }}</p>
+        }
+        @if (store.mine()) {
         <div class="actions">
           <a [routerLink]="url(person, 'edit')">{{ 'person.edit' | transloco }}</a>
           <a [routerLink]="url(person, 'delete')">{{ 'person.delete' | transloco }}</a>
         </div>
+        }
       </div>
 
+      @if (store.mine()) {
       <section>
         <div class="add" role="group" [attr.aria-label]="'person.addRelative' | transloco">
           @for (kind of ['parent', 'partner', 'child', 'sibling']; track kind) {
@@ -42,8 +48,13 @@ import { photoUrl } from '../photos/photo';
           <p><a [routerLink]="url(person, 'connect')">{{ 'person.connect' | transloco }}</a></p>
         }
       </section>
+      }
 
-      <app-life-photos [treeId]="treeId()" [person]="person" [from]="from()" />
+      @if (person.hidden) {
+        <p>{{ 'person.livingHidden' | transloco }}</p>
+      } @else {
+        <app-life-photos [treeId]="treeId()" [person]="person" [from]="from()" />
+      }
 
       <section class="family">
         <h2>{{ 'person.family' | transloco }}</h2>
@@ -58,9 +69,11 @@ import { photoUrl } from '../photos/photo';
                   @if (parent.link.type !== 'BIOLOGICAL') {
                     <span class="note">{{ 'person.parentNotes.' + parent.link.type | transloco }}</span>
                   }
+                  @if (store.mine()) {
                   <button type="button" class="link-button" [attr.aria-label]="('relationship.change' | transloco) + ': ' + (store.name(parent.person))" [attr.aria-expanded]="editing() === 'l' + parent.link.id" (click)="toggle('l' + parent.link.id)">
                     {{ 'relationship.change' | transloco }}
                   </button>
+                  }
                 </div>
                 @if (editing() === 'l' + parent.link.id) {
                   <app-link-editor [link]="parent.link" (closed)="editing.set(null)" />
@@ -87,9 +100,11 @@ import { photoUrl } from '../photos/photo';
                   @if (couple.partnership.details.endReason; as reason) {
                     <span class="note">{{ 'marriage.notes.' + reason | transloco }} {{ date(couple.partnership.details.end) }}</span>
                   }
+                  @if (store.mine()) {
                   <button type="button" class="link-button" [attr.aria-label]="('relationship.change' | transloco) + ': ' + (couple.partner ? store.name(couple.partner) : ('person.partnerNotKnown' | transloco))" [attr.aria-expanded]="editing() === 'p' + couple.partnership.id" (click)="toggle('p' + couple.partnership.id)">
                     {{ 'relationship.change' | transloco }}
                   </button>
+                  }
                 </div>
                 @if (editing() === 'p' + couple.partnership.id) {
                   <app-link-editor [partnership]="couple.partnership" (closed)="editing.set(null)" />
@@ -109,9 +124,11 @@ import { photoUrl } from '../photos/photo';
                   @if (child.link.type !== 'BIOLOGICAL') {
                     <span class="note">{{ 'person.childNotes.' + child.link.type | transloco }}</span>
                   }
+                  @if (store.mine()) {
                   <button type="button" class="link-button" [attr.aria-label]="('relationship.change' | transloco) + ': ' + (store.name(child.person))" [attr.aria-expanded]="editing() === 'l' + child.link.id" (click)="toggle('l' + child.link.id)">
                     {{ 'relationship.change' | transloco }}
                   </button>
+                  }
                 </div>
                 @if (editing() === 'l' + child.link.id) {
                   <app-link-editor [link]="child.link" (closed)="editing.set(null)" />
@@ -133,7 +150,7 @@ import { photoUrl } from '../photos/photo';
         }
       </section>
 
-      @if (facts().length || person.details.biography) {
+      @if (!person.hidden && (facts().length || person.details.biography)) {
         <section class="facts">
           <h2>{{ 'person.about' | transloco }}</h2>
           <dl>
