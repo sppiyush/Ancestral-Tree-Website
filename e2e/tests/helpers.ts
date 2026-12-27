@@ -27,6 +27,9 @@ export async function register(page: Page, request: APIRequestContext, email = n
 }
 
 export async function expectGoodPage(page: Page) {
+  // The words are drawn a moment after the page. Buttons that stay empty still fail here.
+  await expect(page.locator('h1').first()).not.toBeEmpty();
+  await expect(page.locator('button:empty:not([aria-label])')).toHaveCount(0);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(overflow, 'page is wider than the screen').toBeLessThanOrEqual(0);
   // Text that is still fading in has too little contrast for a moment

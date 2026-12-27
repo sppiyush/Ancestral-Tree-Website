@@ -74,7 +74,7 @@ export class AccountPage {
   protected download(): Promise<void> {
     return this.exporting.run(null, null, async () => {
       const file = await firstValueFrom(this.http.get('/api/account/export', { responseType: 'blob' }));
-      saveFile(this.document, file, 'bihar-family-tree.zip');
+      saveFile(this.document, file, 'vanshavali.zip');
     });
   }
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Replaces the website's whole database and all photos with a backup.
-# Run on the server: bash scripts/restore.sh /path/to/backups/bihar-tree-20270101-020000
+# Run on the server: bash scripts/restore.sh /path/to/backups/vanshavali-20270101-020000
 set -euo pipefail
 prod="$(dirname "$0")/prod.sh"
 [ $# = 1 ] && [ -f "$1/checksums" ] || { echo "Say which backup folder to restore."; exit 1; }

@@ -1,4 +1,4 @@
-# Plan: Bihar Family Tree
+# Plan: Vanshavali
 
 Written in Phase 0 on 27 December 2026 and approved by the owner, including the recommendations in section 9. Updated in Phase 1. The product brief is [PROMPT.md](../PROMPT.md); this file records how we will build it. Questions for the owner are in [section 9](#9-questions-for-the-owner-answered-recommendations-accepted).
 

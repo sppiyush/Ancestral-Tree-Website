@@ -1,5 +1,5 @@
 # The real website on one server. See docs/DEPLOYMENT.md.
-name: bihar-family-tree-prod
+name: vanshavali
 services:
   web:
     build: { context: ., dockerfile: frontend/Dockerfile }

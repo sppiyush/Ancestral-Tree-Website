@@ -1,9 +1,9 @@
 {
   "_status": "needs review by a native Hindi speaker",
   "app": {
-    "name": "बिहार वंशवृक्ष",
+    "name": "वंशावली",
     "skip": "मुख्य सामग्री पर जाएँ",
-    "home": "बिहार वंशवृक्ष, मुखपृष्ठ"
+    "home": "वंशावली, मुखपृष्ठ"
   },
   "nav": {
     "login": "लॉग इन",

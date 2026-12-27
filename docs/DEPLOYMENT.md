@@ -21,8 +21,8 @@ Everything runs on one Linux server with Docker: the web server (Caddy), the bac
 On the server, get the code and make the settings file:
 
 ```bash
-git clone <your repository> bihar-tree
-cd bihar-tree
+git clone <your repository> vanshavali
+cd vanshavali
 cp .env.production.example .env.production
 chmod 600 .env.production
 nano .env.production
@@ -50,13 +50,13 @@ Check it:
 Family photos cannot be replaced, so set this up before anyone adds a real family.
 
 ```bash
-bash scripts/backup.sh /var/backups/bihar-tree
+bash scripts/backup.sh /var/backups/vanshavali
 ```
 
 This saves the database and all photos into a new folder while the site keeps running. Run it every night with `sudo crontab -e`:
 
 ```
-30 20 * * * cd /home/you/bihar-tree && bash scripts/backup.sh /var/backups/bihar-tree >> /var/log/bihar-tree-backup.log 2>&1
+30 20 * * * cd /home/you/vanshavali && bash scripts/backup.sh /var/backups/vanshavali >> /var/log/vanshavali-backup.log 2>&1
 ```
 
 - **Copy each backup off the server**, to encrypted storage. A backup on the same disk is lost with the disk. Backups contain everyone's personal details, so protect them like the site itself.
@@ -69,7 +69,7 @@ This saves the database and all photos into a new folder while the site keeps ru
 This replaces everything now on the site with the backup. It checks the files first and asks you to confirm.
 
 ```bash
-bash scripts/restore.sh /var/backups/bihar-tree/bihar-tree-20270101-203000
+bash scripts/restore.sh /var/backups/vanshavali/vanshavali-20270101-203000
 ```
 
 After a restore, accounts and trees deleted since that backup are back. Delete them again if their owners had asked for it.
@@ -79,7 +79,7 @@ Practise this once on a spare server before launch, then every few months. On a 
 ## Updating
 
 ```bash
-bash scripts/backup.sh /var/backups/bihar-tree
+bash scripts/backup.sh /var/backups/vanshavali
 git pull
 bash scripts/prod.sh up -d --build --wait
 ```

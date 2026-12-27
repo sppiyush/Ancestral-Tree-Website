@@ -146,7 +146,7 @@ test('an admin answers a removal request and appoints a moderator', async ({ pag
 
   await page.getByLabel('Search by name or email').fill(helper);
   await page.getByRole('button', { name: 'Search' }).click();
-  await page.getByRole('button', { name: 'Change: Asha Devi' }).click();
+  await page.getByRole('listitem').filter({ hasText: helper }).getByRole('button', { name: 'Change: Asha Devi' }).click();
   await page.getByRole('radio', { name: 'Moderator' }).check();
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText('Please choose at least one district.')).toBeVisible();
@@ -164,7 +164,7 @@ test('an owner downloads their data and deletes the account', async ({ page, req
   await expectGoodPage(page);
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download my data' }).click();
-  expect((await download).suggestedFilename()).toBe('bihar-family-tree.zip');
+  expect((await download).suggestedFilename()).toBe('vanshavali.zip');
 
   await page.getByRole('button', { name: 'Delete my account…' }).click();
   await page.getByLabel('Enter your password to confirm').fill('not my password');
