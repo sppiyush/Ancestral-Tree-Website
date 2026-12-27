@@ -83,7 +83,6 @@ erDiagram
     string password_hash
     enum role "USER, MODERATOR, ADMIN"
     datetime email_verified_at
-    string family_relationship
   }
   VERIFICATION_CODE {
     bigint id PK
@@ -110,6 +109,7 @@ erDiagram
     string block
     string village
     string family_name
+    string owner_relationship
     enum visibility "PRIVATE, MEMBERS, PUBLIC"
     enum status "DRAFT, SUBMITTED, VERIFIED, CHANGES_REQUESTED"
     datetime declared_at
@@ -131,8 +131,8 @@ erDiagram
     string occupation
     text biography
     string gotra
-    enum review_state "NOT_REVIEWED, VERIFIED, NEEDS_REVIEW"
-    json verified_facts "key facts as last verified"
+    enum review_state "NOT_REVIEWED, VERIFIED, NEEDS_REVIEW (added in Phase 5)"
+    json verified_facts "key facts as last verified (added in Phase 5)"
     int version
   }
   PARTNERSHIP {
@@ -213,28 +213,31 @@ Decisions behind it:
 | Child certainly born before a biological parent | Marriage under age 13 |
 | Same relationship entered twice | Name and birth year close to someone already in the tree |
 | Month or day given without a year | Partners who are close relatives |
+| Child certainly born after the birth mother's death | |
+| Marriage before a partner's birth, or ending before it starts | |
+| Any date in the future | |
 
-Warnings return with the unsaved change. The user can go back or choose "Save anyway".
+Warnings return with the unsaved change. The user can change the details or confirm they are correct, which resends them with `acceptedWarnings` listing the warnings that were shown. Only problems a change introduces are reported, so an old one never blocks an unrelated edit.
 
 **Deleting a person** is two steps. The first returns the affected relationships and photos. The second requires confirmation. If the person connects two parts of the family, we recommend changing them to "Name not known" so the branches stay joined.
 
 ## 4. API
 
-All paths start with `/api`. Errors use the standard problem format (RFC 9457) with a `code`, a plain-language `detail`, and `fieldErrors` or `warnings` where relevant. Edits send the record's `version`; a stale one returns 409 instead of overwriting newer work.
+All paths start with `/api`. Errors use the standard problem format (RFC 9457) with a `code`, a plain-language `detail`, and `fieldErrors` or `issues` where relevant. Edits send the record's `version`; a stale one returns 409 instead of overwriting newer work.
 
 | Area | Endpoints | Phase |
 |---|---|---|
 | Auth | `POST /auth/register`, `/auth/verify-email`, `/auth/resend-code`, `/auth/login`, `/auth/logout`, `/auth/forgot-password`, `/auth/reset-password`; `GET /auth/me`, `/auth/csrf` | 1 |
 | Districts | `GET /districts` | 1 |
-| Trees | `GET, POST /trees`; `GET, PATCH, DELETE /trees/{id}`; `GET /trees/{id}/graph` | 2 |
-| People | `POST /trees/{id}/people` (optionally with a relationship, saved together); `GET, PATCH, DELETE /people/{id}`; `GET /people/{id}/deletion-impact`; `GET /trees/{id}/people?q=` | 2 |
-| Relationships | `POST /trees/{id}/partnerships`; `PATCH, DELETE /partnerships/{id}`; `POST /trees/{id}/parent-links`; `PATCH, DELETE /parent-links/{id}` | 2 |
+| Trees | `GET, POST /trees`; `GET, PUT, DELETE /trees/{id}`; `GET /trees/{id}/graph` | 2 |
+| People | `POST /trees/{id}/people` (optionally with a relationship, saved together); `GET, PUT, DELETE /people/{id}`; `GET /people/{id}/deletion-impact` | 2 |
+| Relationships | `POST /trees/{id}/partnerships`; `PUT, DELETE /partnerships/{id}`; `POST /trees/{id}/parent-links`; `PUT, DELETE /parent-links/{id}` | 2 |
 | Photos | `GET, POST /people/{id}/photos`; `PATCH, DELETE /photos/{id}`; `GET /photos/{id}/file?size=thumb\|full` | 4 |
 | Review | `POST /trees/{id}/submit`; `GET /moderation/queue`; `POST /moderation/trees/{id}/verify`, `/request-changes`; `POST /moderation/people/{id}/verify`; `GET /trees/{id}/review-events` | 5 |
 | Admin | `GET /admin/users`; `PATCH /admin/users/{id}`; `PUT /admin/users/{id}/districts`; `GET /admin/removal-requests`; `PATCH /admin/removal-requests/{id}` | 5 |
 | Privacy | `GET /account/export`; `DELETE /account`; `POST /removal-requests` (no login needed) | 5 |
 
-`/trees/{id}/graph` returns all people and links in one response, already filtered for the viewer. Until Phase 5 adds sharing, only the owner can open a tree.
+`/trees/{id}/graph` returns all people and links in one response, already filtered for the viewer. Until Phase 5 adds sharing, only the owner can open a tree. The app searches this response for names, so there is no separate search endpoint.
 
 ## 5. Pages
 
@@ -244,9 +247,11 @@ All paths start with `/api`. Errors use the standard problem format (RFC 9457) w
 | Register, verify email, log in, reset password | `/register`, `/verify-email`, `/login`, `/reset-password` | Signed out | 1 |
 | My trees | `/trees` | Signed in | 2 |
 | District picker and new tree | `/trees/new` | Signed in | 2 |
-| Tree, with list view | `/trees/:id`, `?view=list` | By visibility | 3 |
+| Tree, with list view | `/trees/:id`, `?view=list` | By visibility | list in 2, drawing in 3 |
+| Tree details, and deleting a tree | `/trees/:id/edit` | Owner | 2 |
 | Add or edit person | `/trees/:id/people/new`, `/trees/:id/people/:personId/edit` | Owner | 2 |
-| Person profile (panel or bottom sheet over the tree) | `/trees/:id/people/:personId` | By visibility | 3, photos in 4 |
+| Connect two people already in the tree; delete a person | `/trees/:id/people/:personId/connect`, `/delete` | Owner | 2 |
+| Person profile | `/trees/:id/people/:personId` | By visibility | page in 2, panel or bottom sheet over the tree in 3, photos in 4 |
 | Submit for review | `/trees/:id/submit` | Owner | 5 |
 | Moderator queue and review | `/moderation`, `/moderation/trees/:id` | Moderator | 5 |
 | Admin | `/admin` | Admin | 5 |
