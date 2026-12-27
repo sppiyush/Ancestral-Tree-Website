@@ -66,22 +66,30 @@ class PhotoService {
 		this.clock = clock;
 	}
 
-	List<Photo> ofPerson(long personId, long userId) {
-		long treeId = people.treeOf(personId);
-		access.view(treeId, userId);
+	List<Photo> ofPerson(long personId, Long userId) {
+		long treeId = people.treeOf(personId, userId);
+		requireVisible(treeId, personId, userId);
 		return photos.findAllOfPerson(treeId, personId);
 	}
 
 	/** One photo, for someone who may see it. The file is reached only through this. */
-	Photo photo(long id, long userId) {
-		long treeId = treeOf(id);
-		access.view(treeId, userId);
-		return photos.findInTree(treeId, id).orElseThrow(ApiException::notFound);
+	Photo photo(long id, Long userId) {
+		long treeId = photos.findTreeId(id).orElseThrow(() -> TreeAccess.missing(userId));
+		Photo photo = photos.findInTree(treeId, id).orElseThrow(() -> TreeAccess.missing(userId));
+		requireVisible(treeId, photo.getPersonId(), userId);
+		return photo;
+	}
+
+	/** Photos of living people, children above all, are only for the owner and moderators. */
+	private void requireVisible(long treeId, long personId, Long userId) {
+		if (!access.view(treeId, userId).viewer().seesEverything() && people.living(treeId, personId)) {
+			throw TreeAccess.missing(userId);
+		}
 	}
 
 	Photo add(long personId, long userId, byte[] upload, Details details) {
 		long treeId = people.treeOf(personId);
-		access.view(treeId, userId); // before doing any work for a stranger
+		access.own(treeId, userId); // before doing any work for a stranger
 		limiter.check("photo", String.valueOf(userId), UPLOADS_PER_HOUR, Duration.ofHours(1));
 		requireValid(treeId, personId, details);
 		Processed processed = processor.process(upload);
@@ -163,7 +171,7 @@ class PhotoService {
 
 	private void deleteWhere(String condition, long id) {
 		cleanup.deleteAfterCommit(
-				db.sql("SELECT storage_key FROM photo WHERE " + condition).param(id).query(String.class).list());
+				db.sql("SELECT storage_key FROM photo WHERE " + condition + " FOR UPDATE").param(id).query(String.class).list());
 		db.sql("DELETE FROM photo WHERE " + condition).param(id).update();
 	}
 

@@ -6,9 +6,13 @@ import in.bihartree.person.Family.Member;
 import in.bihartree.person.Family.ParentLink;
 import in.bihartree.person.ParentChild.Type;
 import in.bihartree.person.PersonView.GraphResponse;
+import in.bihartree.person.PersonView.PersonResponse;
 import in.bihartree.tree.AuditLog;
 import in.bihartree.tree.AuditLog.Action;
+import in.bihartree.tree.FamilyTree;
+import in.bihartree.tree.FamilyTree.Status;
 import in.bihartree.tree.TreeAccess;
+import in.bihartree.tree.TreeAccess.Viewer;
 import java.lang.reflect.RecordComponent;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -83,17 +87,24 @@ class FamilyService {
 		this.clock = clock;
 	}
 
-	GraphResponse graph(long treeId, long userId) {
-		access.view(treeId, userId);
-		return new GraphResponse(people.findAllInTree(treeId).stream().map(PersonView::of).toList(),
-				partnerships.findAllInTree(treeId).stream().map(PersonView::of).toList(),
-				links.findAllInTree(treeId).stream().map(PersonView::of).toList());
+	GraphResponse graph(long treeId, Long userId) {
+		return graph(treeId, access.view(treeId, userId).viewer());
 	}
 
-	Person person(long id, long userId) {
-		long treeId = treeOf(people.findTreeId(id));
-		access.view(treeId, userId);
-		return people.findInTree(treeId, id).orElseThrow(ApiException::notFound);
+	GraphResponse graph(long treeId, Viewer viewer) {
+		return PersonView.graph(people.findAllInTree(treeId), partnerships.findAllInTree(treeId),
+				links.findAllInTree(treeId), viewer, today());
+	}
+
+	PersonResponse person(long id, Long userId) {
+		long treeId = people.findTreeId(id).orElseThrow(() -> TreeAccess.missing(userId));
+		Viewer viewer = access.view(treeId, userId).viewer();
+		return PersonView.of(people.findInTree(treeId, id).orElseThrow(ApiException::notFound), viewer, today());
+	}
+
+	List<IssueResponse> doubts(long treeId) {
+		Family family = load(treeId);
+		return describe(List.copyOf(FamilyRules.check(family, today())), family);
 	}
 
 	Person addPerson(long treeId, long userId, PersonDetails details, Relation relation, Set<String> accepted) {
@@ -119,6 +130,7 @@ class FamilyService {
 			List<String> changed = changedFields(person.getDetails(), details);
 			person.describe(details);
 			if (removePhotos) {
+				person.forgetReviewedFacts();
 				events.publishEvent(new PersonCleared(treeId, id));
 			}
 			people.flush();
@@ -132,7 +144,7 @@ class FamilyService {
 
 	DeletionImpact deletionImpact(long id, long userId) {
 		long treeId = treeOf(people.findTreeId(id));
-		access.view(treeId, userId);
+		access.own(treeId, userId);
 		Family family = load(treeId);
 		Map<Long, String> names = names(family);
 		Function<List<Long>, List<Relative>> relatives = ids -> ids.stream().filter(Objects::nonNull).distinct()
@@ -252,8 +264,8 @@ class FamilyService {
 	 */
 	private <T> T change(long treeId, long userId, Set<String> accepted, Supplier<T> mutation) {
 		return transaction.execute(tx -> {
-			access.lockForChange(treeId, userId);
-			LocalDate today = LocalDate.now(clock.withZone(INDIA));
+			FamilyTree tree = access.lockForChange(treeId, userId);
+			LocalDate today = today();
 			Set<Issue> before = FamilyRules.check(load(treeId), today);
 			T result = mutation.get();
 			people.flush();
@@ -269,8 +281,17 @@ class FamilyService {
 				throw new ApiException(HttpStatus.CONFLICT, "NEEDS_CONFIRMATION", "Please check these details before saving.",
 						Map.of("issues", describe(unconfirmed, after)));
 			}
+			tree.familyChanged();
+			if (tree.getStatus() == Status.VERIFIED) {
+				List<ParentChild> all = links.findAllInTree(treeId);
+				people.findAllInTree(treeId).forEach(person -> person.compareWithReview(ReviewFacts.of(person, all).asText()));
+			}
 			return result;
 		});
+	}
+
+	private LocalDate today() {
+		return LocalDate.now(clock.withZone(INDIA));
 	}
 
 	private void relate(long treeId, long userId, long newId, Relation relation) {

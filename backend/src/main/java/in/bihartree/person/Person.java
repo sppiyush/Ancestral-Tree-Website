@@ -2,14 +2,23 @@ package in.bihartree.person;
 
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Version;
 import org.hibernate.annotations.Formula;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.OptimisticLock;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 class Person {
+
+	enum ReviewState {
+		NOT_REVIEWED, VERIFIED, NEEDS_REVIEW
+	}
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -22,6 +31,13 @@ class Person {
 	private Long photoId;
 	@Version
 	private int version;
+	// A review must not make a form the owner has open look outdated.
+	@Enumerated(EnumType.STRING)
+	@JdbcTypeCode(SqlTypes.VARCHAR)
+	@OptimisticLock(excluded = true)
+	private ReviewState reviewState = ReviewState.NOT_REVIEWED;
+	@OptimisticLock(excluded = true)
+	private String verifiedFacts;
 
 	protected Person() {
 	}
@@ -33,6 +49,33 @@ class Person {
 
 	void describe(PersonDetails details) {
 		this.details = details;
+	}
+
+	/** Facts put back to what was reviewed need no new review. */
+	void compareWithReview(String facts) {
+		reviewState = facts.equals(verifiedFacts) ? ReviewState.VERIFIED : ReviewState.NEEDS_REVIEW;
+	}
+
+	void approve(String facts) {
+		verifiedFacts = facts;
+		reviewState = ReviewState.VERIFIED;
+	}
+
+	/** When their details are removed, the reviewed copy must go too. */
+	void forgetReviewedFacts() {
+		verifiedFacts = null;
+	}
+
+	boolean needsReview() {
+		return reviewState == ReviewState.NEEDS_REVIEW;
+	}
+
+	ReviewState getReviewState() {
+		return reviewState;
+	}
+
+	String getVerifiedFacts() {
+		return verifiedFacts;
 	}
 
 	Long getId() {

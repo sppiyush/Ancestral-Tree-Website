@@ -48,6 +48,10 @@ public class AppUser {
 		this.passwordHash = passwordHash;
 	}
 
+	void makeAdmin() {
+		this.role = Role.ADMIN;
+	}
+
 	void markEmailVerified(Instant when) {
 		if (emailVerifiedAt == null) {
 			emailVerifiedAt = when;

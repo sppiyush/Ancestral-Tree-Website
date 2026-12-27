@@ -67,7 +67,7 @@ class FamilyController {
 
 	@GetMapping("/trees/{treeId}/graph")
 	GraphResponse graph(@PathVariable long treeId, @AuthenticationPrincipal CurrentUser user) {
-		return family.graph(treeId, user.id());
+		return family.graph(treeId, CurrentUser.idOf(user));
 	}
 
 	@PostMapping("/trees/{treeId}/people")
@@ -80,7 +80,7 @@ class FamilyController {
 
 	@GetMapping("/people/{id}")
 	PersonResponse person(@PathVariable long id, @AuthenticationPrincipal CurrentUser user) {
-		return PersonView.of(family.person(id, user.id()));
+		return family.person(id, CurrentUser.idOf(user));
 	}
 
 	@PutMapping("/people/{id}")

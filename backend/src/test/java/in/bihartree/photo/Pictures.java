@@ -12,14 +12,14 @@ import java.nio.charset.StandardCharsets;
 import javax.imageio.ImageIO;
 
 /** Makes pictures for tests: red on the left half, blue on the right. */
-final class Pictures {
+public final class Pictures {
 
 	static final String SECRET_PLACE = "GPS 26.3543N 86.0717E";
 
 	private Pictures() {
 	}
 
-	static byte[] redAndBlue(int width, int height, String format) {
+	public static byte[] redAndBlue(int width, int height, String format) {
 		BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
 		Graphics2D graphics = image.createGraphics();
 		graphics.setColor(Color.RED);
