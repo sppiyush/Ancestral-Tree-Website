@@ -17,6 +17,8 @@ public record AppProperties(
 		@NotBlank String photoDir,
 		/* Whoever confirms this address becomes the first admin. Empty means nobody does. */
 		String adminEmail,
+		/* On when a development computer sends real emails: tests and samples use addresses that cannot exist. */
+		boolean skipMadeUpAddresses,
 		@NotNull @Valid RateLimit rateLimit) {
 
 	public record RateLimit(

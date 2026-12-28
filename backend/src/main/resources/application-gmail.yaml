@@ -1,0 +1,13 @@
+# Development with real emails. scripts/start.sh turns this on when .env says GMAIL=on.
+spring.mail:
+  host: smtp.gmail.com
+  port: 587
+  username: ${GMAIL_ADDRESS}
+  password: ${GMAIL_APP_PASSWORD}
+  properties.mail.smtp:
+    auth: true
+    starttls.enable: true
+    starttls.required: true
+app:
+  mail-from: ${GMAIL_ADDRESS}
+  skip-made-up-addresses: true

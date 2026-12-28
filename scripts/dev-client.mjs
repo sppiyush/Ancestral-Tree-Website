@@ -1,5 +1,7 @@
 // Talks to the local API as an invented account, creating the account the first time.
 // Used by the sample family and the browser tests. Works only against localhost.
+import { readFileSync } from 'node:fs';
+
 const API = 'http://localhost:8080/api';
 const MAIL = 'http://localhost:8025/api/v1';
 const PASSWORD = 'sample family tree';
@@ -30,6 +32,12 @@ export function session(cookies) {
     if (!response.ok && !allow.includes(response.status)) throw new Error(`${method} ${path}: ${response.status} ${text}`);
     return { status: response.status, body: text ? JSON.parse(text) : null };
   };
+}
+
+/** Tests and samples read their codes from Mailpit, so they cannot work while emails go out through Gmail. */
+export function needMailpit(envFile) {
+  const env = readFileSync(envFile, 'utf8');
+  if (/^GMAIL=\s*on\s*$/m.test(env)) throw new Error('Real emails are on. Set GMAIL=off in .env and restart the site first.');
 }
 
 /** Logs in and returns a function that calls the API as that account. */

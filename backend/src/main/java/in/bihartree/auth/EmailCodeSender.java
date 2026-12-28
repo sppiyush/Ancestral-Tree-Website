@@ -1,6 +1,7 @@
 package in.bihartree.auth;
 
 import in.bihartree.common.AppProperties;
+import java.util.regex.Pattern;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
@@ -8,6 +9,10 @@ import org.springframework.stereotype.Component;
 /** Every email is in both languages, because we do not know which one the reader prefers. */
 @Component
 class EmailCodeSender implements CodeSender {
+
+	/** Endings reserved for testing, which never belong to a real person (RFC 2606). */
+	private static final Pattern MADE_UP = Pattern.compile("[@.](test|example|invalid|localhost|example\\.(com|net|org))$",
+			Pattern.CASE_INSENSITIVE);
 
 	private final JavaMailSender mail;
 	private final AppProperties properties;
@@ -65,6 +70,9 @@ class EmailCodeSender implements CodeSender {
 	}
 
 	private void send(String recipient, String subject, String text) {
+		if (properties.skipMadeUpAddresses() && MADE_UP.matcher(recipient).find()) {
+			return;
+		}
 		SimpleMailMessage message = new SimpleMailMessage();
 		message.setFrom(properties.mailFrom());
 		message.setTo(recipient);

@@ -3,7 +3,7 @@
 // Every name here is made up. The accounts exist only in your local database.
 // Logins: sample@example.test (owner), moderator@example.test and admin@example.test.
 // The password for all three is: sample family tree
-import { ADMIN, MODERATOR, OWNER, appoint, signIn } from './dev-client.mjs';
+import { ADMIN, MODERATOR, OWNER, appoint, needMailpit, signIn } from './dev-client.mjs';
 import { portrait } from './portraits.mjs';
 
 const year = (value) => ({ year: value, precision: 'YEAR' });
@@ -12,6 +12,7 @@ const exact = (y, month, day) => ({ year: y, month, day, precision: 'EXACT' });
 const M = 'MALE';
 const F = 'FEMALE';
 
+needMailpit(new URL('../.env', import.meta.url));
 const call = await signIn(OWNER);
 const existing = (await call('GET', '/trees')).body.find(({ familyName }) => familyName === 'Kamalpuri');
 const tree = existing?.id ?? (await plantTree());

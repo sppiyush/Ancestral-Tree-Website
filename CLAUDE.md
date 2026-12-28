@@ -4,6 +4,7 @@ A website where families from Bihar's 38 districts record their ancestral tree a
 
 - `PROMPT.md`: product brief. It decides what we build.
 - `docs/PLAN.md`: schema, API, pages, layout approach, risks. Update it when a decision changes.
+- `docs/GMAIL.md`: sending real emails from a development computer.
 - `docs/DEPLOYMENT.md`: running the real website, backups and restore.
 
 **Status: all six phases approved. The brief is complete.** Agree any new feature with the owner before building it.
@@ -40,7 +41,7 @@ Run these inside WSL from the project folder (`wsl -d Ubuntu-22.04` opens it the
 
 From Windows tools, use `wsl.exe -d Ubuntu-22.04 -e bash -lc '...'`. With `--` instead of `-e`, `$?` and `$VAR` are expanded too early and failures can look like successes. WSL stops when nothing is using it, and the containers stop with it.
 
-Project MySQL uses port **3307**. A separate MySQL 8.0 service runs on this computer: do not touch it. Mailpit's inbox is at http://localhost:8025.
+Project MySQL uses port **3307**. A separate MySQL 8.0 service runs on this computer: do not touch it. Mailpit's inbox is at http://localhost:8025. `GMAIL=on` in `.env` sends real emails instead: turn it off before running the browser tests or `seed.mjs`.
 
 ## Rules that must not be broken
 
