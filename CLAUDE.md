@@ -5,6 +5,7 @@ A website where families from Bihar's 38 districts record their ancestral tree a
 - `PROMPT.md`: product brief. It decides what we build.
 - `docs/PLAN.md`: schema, API, pages, layout approach, risks. Update it when a decision changes.
 - `docs/GMAIL.md`: sending real emails from a development computer.
+- `docs/LEARN.md`: teaches a beginner this project, with a list of every file. Update its file list when files are added, moved or removed.
 - `docs/DEPLOYMENT.md`: running the real website, backups and restore.
 
 **Status: all six phases approved. The brief is complete.** Agree any new feature with the owner before building it.
