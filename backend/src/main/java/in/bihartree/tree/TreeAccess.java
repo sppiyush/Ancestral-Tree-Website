@@ -27,6 +27,9 @@ public class TreeAccess {
 	public record Access(FamilyTree tree, Viewer viewer) {
 	}
 
+	/** FamilyTree.isOpenToEveryone for lists, where t is the family_tree table. Change both together. */
+	static final String OPEN_TO_EVERYONE = "t.visibility = 'PUBLIC' AND t.status = 'VERIFIED'";
+
 	private final FamilyTreeRepository trees;
 	private final JdbcClient db;
 

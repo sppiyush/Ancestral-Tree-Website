@@ -22,7 +22,7 @@ class SecurityConfig {
 		return http
 				.authorizeHttpRequests(requests -> requests
 						.requestMatchers("/api/auth/**", "/actuator/health", "/error").permitAll()
-						.requestMatchers(HttpMethod.GET, "/api/districts").permitAll()
+						.requestMatchers(HttpMethod.GET, "/api/districts", "/api/shared-trees").permitAll()
 						// Public trees need no account. TreeAccess decides, and asks everyone else to log in.
 						.requestMatchers(HttpMethod.GET, "/api/trees/{id}", "/api/trees/{id}/graph", "/api/people/{id}",
 								"/api/people/{id}/photos", "/api/photos/{id}/file").permitAll()

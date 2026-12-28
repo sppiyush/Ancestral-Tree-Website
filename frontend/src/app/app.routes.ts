@@ -28,6 +28,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/reset-password').then((m) => m.ResetPassword),
   },
   {
+    path: 'families',
+    title: 'titles.find',
+    loadComponent: () => import('./features/trees/find-families').then((m) => m.FindFamilies),
+  },
+  {
     path: 'trees',
     canActivate: [signedIn],
     title: 'titles.trees',

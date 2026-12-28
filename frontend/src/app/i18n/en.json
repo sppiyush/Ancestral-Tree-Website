@@ -13,6 +13,7 @@
     "moderation": "Reviews",
     "admin": "Admin",
     "account": "Account",
+    "find": "Find families",
     "removal": "Ask us to remove your details"
   },
   "titles": {
@@ -22,6 +23,7 @@
     "login": "Log in",
     "reset": "Reset password",
     "trees": "My trees",
+    "find": "Find families",
     "notFound": "Page not found",
     "newTree": "Start a family tree",
     "tree": "Family tree",
@@ -159,6 +161,20 @@
     "livingHidden": "Living people appear only as “Living”.",
     "askRemoval": "Ask us to remove your details"
   },
+  "find": {
+    "heading": "Find families",
+    "intro": "These families share their tree with everyone. Choose a place to see the families from there.",
+    "filters": "Filter by place",
+    "block": "Sub-district (block)",
+    "allDistricts": "All districts",
+    "allBlocks": "All sub-districts",
+    "allVillages": "All villages and towns",
+    "districtFirst": "Choose a district first",
+    "clear": "Clear filters",
+    "count": "Families: {{count}}",
+    "none": "No family has shared its tree with everyone yet.",
+    "noneHere": "No family from here has shared its tree with everyone yet. Try a wider area."
+  },
   "treeForm": {
     "heading": "Start a family tree",
     "editHeading": "Tree details",
@@ -168,7 +184,7 @@
     "familyName": "Family name",
     "familyNameHint": "The name relatives would recognise, such as a surname.",
     "village": "Village or town",
-    "block": "Block",
+    "block": "Block (sub-district)",
     "ownerRelationship": "How are you related to this family?",
     "ownerRelationshipHint": "For example: grandson of Ram Prasad, or daughter-in-law.",
     "submit": "Create tree",
@@ -476,7 +492,7 @@
     "optionTexts": {
       "PRIVATE": "Your district’s moderators can also see it once you send it for review.",
       "MEMBERS": "People with an account can open it if they have the link.",
-      "PUBLIC": "No account needed. Available once a moderator has reviewed the tree."
+      "PUBLIC": "No account needed. People can also find it by district, block and village. Available once a moderator has reviewed the tree."
     },
     "publicPaused": "This tree is set to public, but it needs a review first. Until then, only people who are logged in can open it.",
     "reminder": "Living people’s names, dates and photos are hidden from others. Life stories and photo captions of people who have died are shown, so check that they do not name living relatives.",

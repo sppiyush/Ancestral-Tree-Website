@@ -254,9 +254,12 @@ All paths start with `/api`. Errors use the standard problem format (RFC 9457) w
 | Photos | `GET, POST /people/{id}/photos`; `PUT, DELETE /photos/{id}`; `GET /photos/{id}/file?size=thumb\|full` | 4 |
 | Review | `POST /trees/{id}/submit`; `PUT /trees/{id}/visibility`; `GET /moderation/queue`; `GET /moderation/trees/{id}`; `POST /moderation/trees/{id}/verify`, `/request-changes`; `POST /moderation/trees/{id}/people/{personId}/verify`; `GET /trees/{id}/review-events` | 5 |
 | Admin | `GET /admin/users`; `PUT /admin/users/{id}` (role and districts); `GET /admin/removal-requests`; `PUT /admin/removal-requests/{id}` | 5 |
+| Find families | `GET /shared-trees?districtId=&block=&village=&page=` (no login needed; also returns the choices for each filter) | after 6 |
 | Privacy | `GET /account/export`; `POST /account/delete` (needs the password); `POST /removal-requests` (no login needed) | 5 |
 
 `/trees/{id}/graph` returns all people and links in one response, already filtered for the viewer. The app searches this response for names, so there is no separate search endpoint.
+
+`/shared-trees` lists only trees that are public and verified. Trees shared with members are left out, because their owners were told that people need the link. The filters offer the block and village names that owners typed, so different spellings appear as separate choices.
 
 ## 5. Pages
 
@@ -264,6 +267,7 @@ All paths start with `/api`. Errors use the standard problem format (RFC 9457) w
 |---|---|---|---|
 | Landing | `/` | Everyone | 1 |
 | Register, verify email, log in, reset password | `/register`, `/verify-email`, `/login`, `/reset-password` | Signed out | 1 |
+| Find families by district, sub-district (block) and village | `/families` | Everyone | after 6 |
 | My trees | `/trees` | Signed in | 2 |
 | District picker and new tree | `/trees/new` | Signed in | 2 |
 | Tree, with list view | `/trees/:id`, `?view=list`, `?person=` | By visibility | list in 2, drawing in 3 |

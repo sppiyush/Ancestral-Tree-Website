@@ -50,6 +50,18 @@ for (const language of ['en', 'hi'] as const) {
       await check(visitor, path);
     }
 
+    await visitor.route('**/api/shared-trees?*', (route) =>
+      route.fulfill({
+        json: {
+          trees: [{ id: 1, familyName: 'कमलपुरी', districtId: 5, block: 'बेनीपट्टी', village: 'सोनबरसा', people: 3 }],
+          total: 31, districts: [{ id: 5, trees: 31 }], blocks: [{ name: 'बेनीपट्टी', trees: 31 }], villages: [{ name: 'सोनबरसा', trees: 31 }],
+        },
+      }),
+    );
+    for (const path of ['/families', '/families?district=5&block=बेनीपट्टी&village=सोनबरसा']) {
+      await check(visitor, path);
+    }
+
     const email = newEmail();
     await register(page, request, email);
     await page.addInitScript((value) => localStorage.setItem('language', value), language);

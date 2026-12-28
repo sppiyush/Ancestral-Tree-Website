@@ -41,7 +41,7 @@ Run these inside WSL from the project folder (`wsl -d Ubuntu-22.04` opens it the
 
 From Windows tools, use `wsl.exe -d Ubuntu-22.04 -e bash -lc '...'`. With `--` instead of `-e`, `$?` and `$VAR` are expanded too early and failures can look like successes. WSL stops when nothing is using it, and the containers stop with it.
 
-Project MySQL uses port **3307**. A separate MySQL 8.0 service runs on this computer: do not touch it. Mailpit's inbox is at http://localhost:8025. `GMAIL=on` in `.env` sends real emails instead: turn it off before running the browser tests or `seed.mjs`.
+Project MySQL uses port **3307**. A separate MySQL 8.0 service runs on this computer: do not touch it. Mailpit's inbox is at http://localhost:8025. `GMAIL=on` in `.env` sends real emails instead: before running the browser tests or `seed.mjs`, turn it off, or run both the site and the tests with `GMAIL=off` in the environment.
 
 ## Rules that must not be broken
 
@@ -56,6 +56,7 @@ Project MySQL uses port **3307**. A separate MySQL 8.0 service runs on this comp
 
 ## Conventions
 
+- Lists of other people's trees use `TreeAccess.OPEN_TO_EVERYONE`. Never list or count a tree that is only shared with members.
 - The site is called Vanshavali (वंशावली). It was first called Bihar Family Tree, so internal names (`in.bihartree`, the `bihar_tree` database, the `bihar-family-tree` development containers) keep the old name. Do not rename the development containers: that would detach their data.
 - Flyway owns the schema (`V<number>__<description>.sql`); Hibernate only validates. Never edit a migration that has been merged.
 - Changes to people or relationships go through `FamilyService`, which locks the tree and runs `FamilyRules` before and after.

@@ -18,6 +18,7 @@ import { LanguageService } from './core/language';
         <button type="button" lang="hi" [attr.aria-pressed]="language.current() === 'hi'" (click)="language.use('hi')">हिन्दी</button>
       </div>
       <nav>
+        <a routerLink="/families">{{ 'nav.find' | transloco }}</a>
         @if (auth.user(); as user) {
           <a routerLink="/trees">{{ 'nav.trees' | transloco }}</a>
           @if (user.role === 'MODERATOR') {

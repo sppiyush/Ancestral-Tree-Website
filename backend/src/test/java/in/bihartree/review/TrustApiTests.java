@@ -106,6 +106,49 @@ class TrustApiTests {
 	}
 
 	@Test
+	void onlyTreesOpenToEveryoneCanBeFoundByPlace() throws Exception {
+		String village = "Village " + UUID.randomUUID();
+		String search = "/api/shared-trees?districtId=" + DISTRICT + "&village=" + village;
+		db.sql("UPDATE family_tree SET block = 'Benipatti', village = ? WHERE id = ?").params(village, tree).update();
+		notFoundBy(search, village);
+		ok(submitTree());
+		notFoundBy(search, village);
+		ok(share("MEMBERS"));
+		notFoundBy(search, village);
+		ok(verifyTree());
+		notFoundBy(search, village); // reviewed, but its owner only shares it by link
+		ok(share("PUBLIC"));
+
+		for (Browser viewer : List.of(visitor, member)) {
+			MockHttpServletResponse response = viewer.visit(search);
+			JsonNode found = json(response);
+			assertThat(found.get("total").asInt()).isEqualTo(1);
+			assertThat(found.get("trees").get(0).get("id").asLong()).isEqualTo(tree);
+			assertThat(found.get("trees").get(0).get("people").asInt()).isEqualTo(3);
+			assertThat(response.getContentAsString(StandardCharsets.UTF_8)).doesNotContain("SECRET", "example.test");
+		}
+		// Capital letters do not matter, a different block or district does
+		String place = "&village=" + village.toUpperCase();
+		assertThat(json(visitor.visit("/api/shared-trees?districtId=" + DISTRICT + "&block=BENIPATTI" + place)).get("total").asInt()).isEqualTo(1);
+		assertThat(json(visitor.visit("/api/shared-trees?districtId=" + DISTRICT + "&block=Rahika" + place)).get("total").asInt()).isZero();
+		assertThat(json(visitor.visit("/api/shared-trees?districtId=" + OTHER_DISTRICT + place)).get("total").asInt()).isZero();
+
+		// Changing the place needs a new review, so the tree leaves the list until then
+		int version = json(owner.visit("/api/trees/" + tree)).get("version").asInt();
+		ok(owner.submit(HttpMethod.PUT, "/api/trees/" + tree, Map.of("districtId", DISTRICT, "familyName", "Varma", "village", village,
+				"version", version)));
+		notFoundBy(search, village);
+	}
+
+	/** Neither in the results nor as a choice in the filters. */
+	private void notFoundBy(String search, String village) throws Exception {
+		MockHttpServletResponse response = visitor.visit(search);
+		assertThat(response.getStatus()).isEqualTo(200);
+		assertThat(json(response).get("total").asInt()).isZero();
+		assertThat(response.getContentAsString(StandardCharsets.UTF_8)).doesNotContain(village);
+	}
+
+	@Test
 	void livingPeopleAreOnlyLivingToEveryoneElse() throws Exception {
 		makePublic();
 		for (Browser viewer : List.of(member, visitor)) {

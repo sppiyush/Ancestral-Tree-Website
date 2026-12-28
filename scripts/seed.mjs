@@ -20,11 +20,38 @@ await addPortraits(tree);
 
 // A moderator for the family's district, with the tree waiting in their queue
 const { districtId, status } = (await call('GET', `/trees/${tree}`)).body;
-await signIn(MODERATOR);
-await appoint(await signIn(ADMIN), MODERATOR.email, [districtId]);
+const districts = (await call('GET', '/districts')).body;
+const district = (slug) => districts.find((candidate) => candidate.slug === slug).id;
+const moderate = await signIn(MODERATOR);
+await appoint(await signIn(ADMIN), MODERATOR.email, [...new Set([districtId, district('madhubani'), district('darbhanga'), district('patna')])]);
 if (status === 'DRAFT') await call('POST', `/trees/${tree}/submit`, { declaration: true });
+await shareFamilies();
 
 console.log(`Done: http://localhost:4200/trees/${tree}  (the logins are at the top of scripts/seed.mjs)`);
+
+/** Small families that everyone can see, to try the filters on the "Find families" page. */
+async function shareFamilies() {
+  const mine = (await call('GET', '/trees')).body;
+  for (const [familyName, slug, block, village, first, wife, born] of [
+    ['Phulwari', 'madhubani', 'Benipatti', 'Navtol', 'Lakhan', 'Tara', 1895],
+    ['Diyari', 'madhubani', 'Benipatti', 'Amratol', 'Girdhari', 'Kaushalya', 1910],
+    ['Sarovar', 'madhubani', 'Rahika', 'Kamalpatti', 'Bisheshwar', 'Rajmati', 1888],
+    ['Machhrangi', 'darbhanga', 'Bahadurpur', 'Pokhartol', 'Sitaram', 'Champa', 1902],
+    ['Gangatiri', 'patna', 'Danapur', 'Ghat Tola', 'Raghunath', 'Savitri', 1899],
+  ]) {
+    if (mine.some((tree) => tree.familyName === familyName)) continue;
+    const id = (await call('POST', '/trees', { districtId: district(slug), block, village, familyName })).body.id;
+    const add = async (nameEn, gender, birth, relation) =>
+      (await call('POST', `/trees/${id}/people`, { details: { nameEn, gender, birth: about(birth), death: about(birth + 68), lifeStatus: 'DECEASED' }, relation })).body.id;
+    const father = await add(first, M, born);
+    const mother = await add(wife, F, born + 4, { kind: 'PARTNER', toPersonId: father });
+    await add('Mahadev', M, born + 24, { kind: 'CHILD', toPersonId: father, otherPersonId: mother, parentType: 'BIOLOGICAL' });
+    await call('POST', `/trees/${id}/submit`, { declaration: true });
+    const { revision } = (await moderate('GET', `/moderation/trees/${id}`)).body;
+    await moderate('POST', `/moderation/trees/${id}/verify`, { revision });
+    await call('PUT', `/trees/${id}/visibility`, { visibility: 'PUBLIC' });
+  }
+}
 
 async function plantTree() {
   const districts = (await call('GET', '/districts')).body;
