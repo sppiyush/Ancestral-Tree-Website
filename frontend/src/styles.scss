@@ -73,7 +73,7 @@ main:focus { outline: none; }
   min-height: 3rem;
   padding: var(--space-2) var(--space-5);
   border: 2px solid var(--sindoor);
-  border-radius: var(--radius);
+  border-radius: 999px;
   background: var(--sindoor);
   color: var(--paper);
   font: 600 1.0625rem/1.3 var(--font-body);
@@ -121,5 +121,5 @@ main:focus { outline: none; }
 }
 
 /* The drawn tree uses the whole width of the screen. */
-main#content:has(app-tree-canvas),
-:root:has(app-tree-canvas) app-root > header { max-width: none; }
+main#content:has(app-tree-canvas) { max-width: none; }
+:root:has(app-tree-canvas) app-root > header { padding-inline: var(--edge); }

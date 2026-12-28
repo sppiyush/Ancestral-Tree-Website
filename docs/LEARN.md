@@ -624,7 +624,7 @@ Make a branch first: `git switch -c practice`. While `start.sh` is running, chan
 | # | Task | Hint |
 |---|---|---|
 | 1 | Change the sentence in the footer, in both languages | `footer.about` in `en.json` and `hi.json` |
-| 2 | Make the corners of every button and field rounder | `--radius` in `styles.scss`. Notice that one line changes the whole site |
+| 2 | Make the corners of every field and list row rounder | `--radius` in `styles.scss`. Notice that one line changes the whole site |
 | 3 | Make the name "Bihar Family Tree" in the header a little larger | `.brand` in `app.ts` |
 | 4 | Add a link to "Find families" on the "Page not found" page | Compare [`not-found.ts`](../frontend/src/app/features/not-found.ts) with how `app.ts` makes links |
 | 5 | On the "Find families" page, show 10 families at a time instead of 30 | The number lives in **two** files. Find both. Why is that a risk? |

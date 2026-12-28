@@ -2,8 +2,8 @@
   "_status": "needs review by a native Hindi speaker",
   "app": {
     "name": "बिहार वंशवृक्ष",
-    "skip": "मुख्य सामग्री पर जाएँ",
-    "home": "बिहार वंशवृक्ष, मुखपृष्ठ"
+    "tagline": "सभी 38 ज़िले",
+    "skip": "मुख्य सामग्री पर जाएँ"
   },
   "nav": {
     "login": "लॉग इन",

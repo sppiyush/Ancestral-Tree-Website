@@ -1,7 +1,7 @@
 :host { display: grid; gap: var(--space-5); width: 100%; max-width: 36rem; }
 form { display: grid; gap: var(--space-5); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
-details { border-block: 1.5px solid var(--rule); }
+details { padding-inline: var(--space-4); border-radius: var(--radius); background: var(--leaf-wash); }
 summary { display: flex; align-items: center; min-height: 3.25rem; font-weight: 600; cursor: pointer; }
 summary::before { content: '+'; width: 1.6rem; font-size: 1.4rem; font-weight: 400; }
 details[open] > summary::before { content: '–'; }

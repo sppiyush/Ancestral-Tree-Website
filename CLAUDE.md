@@ -70,6 +70,7 @@ Project MySQL uses port **3307**. A separate MySQL 8.0 service runs on this comp
 - Errors use `ProblemDetail` with a stable `code` and a message an ordinary person can understand.
 - Tree layout is pure TypeScript with no DOM or Angular imports. `layout.spec.ts` has a `faults()` checker: run every new family shape through it.
 - All visible text goes through Transloco keys, in English and Hindi. Mark Hindi `needs review` until a native speaker checks it.
+- Separate sections and list rows with background colour (`--leaf-wash`, `--leaf`, `--kajal`), not lines.
 - Use design tokens, not raw colours. Haldi yellow is never used for text or icons on a light background.
 - Secrets come from environment variables. Commit `.env.example`, never `.env`.
 - Tree export draws on a canvas in `features/tree/export`. When a card or line changes in `tree-canvas.ts`, change `draw.ts` to match.

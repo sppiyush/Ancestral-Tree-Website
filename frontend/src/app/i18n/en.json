@@ -1,8 +1,8 @@
 {
   "app": {
     "name": "Bihar Family Tree",
-    "skip": "Skip to content",
-    "home": "Bihar Family Tree, home page"
+    "tagline": "All 38 districts",
+    "skip": "Skip to content"
   },
   "nav": {
     "login": "Log in",

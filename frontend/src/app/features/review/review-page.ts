@@ -122,8 +122,9 @@ interface ReviewDetail {
     section, form { display: grid; gap: var(--space-4); }
     a { overflow-wrap: anywhere; }
     .plain { margin: 0; padding-left: 1.3rem; }
-    .lines { margin: 0; padding: 0; list-style: none; border-bottom: 1.5px solid var(--rule); }
-    .lines li { padding-block: var(--space-3); border-top: 1.5px solid var(--rule); }
+    .lines { margin: 0; padding: 0; list-style: none; }
+    .lines li { padding-block: var(--space-3); padding-inline: var(--space-4); border-radius: var(--radius); }
+    .lines li:nth-child(odd) { background: var(--leaf-wash); }
     .change { display: grid; gap: var(--space-3); justify-items: start; }
     h3 { font: 400 1.25rem/1.4 var(--font-display); }
     dl { display: grid; gap: var(--space-2); width: 100%; margin: 0; }

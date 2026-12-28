@@ -57,8 +57,8 @@ import { SampleTree } from './sample-tree';
     .words p { font-size: 1.2rem; }
     h1 { font-size: clamp(2.2rem, 1.5rem + 3.2vw, 3.6rem); line-height: 1.18; }
     .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-5); }
-    app-sample-tree { width: 100%; max-width: 32rem; justify-self: center; }
-    .promises { display: grid; gap: var(--space-6); padding-block: var(--space-6); border-block: 4px double var(--kajal); }
+    app-sample-tree { width: 100%; max-width: 34rem; justify-self: center; padding: var(--space-5) var(--space-4); border-radius: 1.75rem; background: var(--leaf-wash); }
+    .promises { display: grid; gap: var(--space-6); padding-block: var(--space-7); background: var(--leaf); color: var(--paper); border-image: conic-gradient(var(--leaf) 0 0) fill 0 / 0 / 0 100vmax; } /* the colour reaches both edges of the screen */
     .promises div { display: grid; gap: var(--space-2); align-content: start; }
     .promises p { max-width: 34rem; }
     .districts { display: grid; gap: var(--space-4); min-height: 16rem; align-content: start; }

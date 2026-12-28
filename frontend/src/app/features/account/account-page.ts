@@ -57,7 +57,7 @@ import { Submission } from '../../shared/submission';
     dl div { display: grid; grid-template-columns: minmax(5rem, 9rem) 1fr; gap: var(--space-4); }
     dt { color: var(--kajal-soft); }
     dd { margin: 0; overflow-wrap: anywhere; }
-    .danger { padding-top: var(--space-5); border-top: 1.5px solid var(--rule); }
+    .danger { padding: var(--space-5) var(--space-4); border-radius: var(--radius); background: var(--sindoor-wash); }
     .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
   `,
 })

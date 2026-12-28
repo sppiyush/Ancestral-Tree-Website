@@ -57,7 +57,7 @@ interface SamplePerson {
     .inner { fill: var(--paper); stroke-width: 1.2; }
     .sprig path { fill: var(--leaf); stroke: var(--kajal); stroke-width: 1.5; stroke-linejoin: round; }
     .sprig .vein { fill: none; stroke: var(--rice); stroke-width: 1; }
-    text { text-anchor: middle; fill: var(--kajal); paint-order: stroke; stroke: var(--rice); stroke-width: 6px; stroke-linejoin: round; }
+    text { text-anchor: middle; fill: var(--kajal); paint-order: stroke; stroke: var(--leaf-wash); stroke-width: 6px; stroke-linejoin: round; }
     .name { font: 400 20px var(--font-display); }
     .years { font: 400 16px var(--font-body); }
     @keyframes grow { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

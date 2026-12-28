@@ -46,8 +46,9 @@ import { FamilyStore } from './family-store';
     .top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-3) var(--space-5); }
     label { display: grid; flex: 0 1 24rem; gap: var(--space-1); font-weight: 600; }
     input { width: 100%; min-height: 3rem; padding: var(--space-2) var(--space-3); border: 1.5px solid var(--field-border); border-radius: var(--radius); background: var(--paper); color: inherit; font: inherit; }
-    ul { margin: 0; padding: 0; list-style: none; border-bottom: 1.5px solid var(--rule); }
-    li { display: grid; gap: 0 var(--space-5); padding-block: var(--space-3); border-top: 1.5px solid var(--rule); }
+    ul { margin: 0; padding: 0; list-style: none; }
+    li { display: grid; gap: 0 var(--space-5); padding-block: var(--space-3); padding-inline: var(--space-4); border-radius: var(--radius); }
+    li:nth-child(odd) { background: var(--leaf-wash); }
     li a { font: 400 1.25rem/1.4 var(--font-display); overflow-wrap: anywhere; }
     .relation { color: var(--kajal-soft); overflow-wrap: anywhere; }
     @media (min-width: 48rem) { li { grid-template-columns: 1.2fr 0.8fr 1.6fr; align-items: baseline; } }

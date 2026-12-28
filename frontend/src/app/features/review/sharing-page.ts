@@ -69,8 +69,8 @@ import { ReviewEvent, ReviewHistory } from './review-history';
     section { display: grid; gap: var(--space-4); }
     .check, .options label { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3); padding-block: var(--space-2); }
     .check input, .options input { width: 1.4rem; height: 1.4rem; margin: 0.15rem 0 0; accent-color: var(--kajal); }
-    .options { border-bottom: 1.5px solid var(--rule); }
-    .options label { padding-block: var(--space-3); border-top: 1.5px solid var(--rule); cursor: pointer; }
+    .options label { padding: var(--space-3) var(--space-4); border-radius: var(--radius); cursor: pointer; }
+    .options label:nth-child(odd) { background: var(--leaf-wash); }
     .options strong { display: block; }
     .unavailable { color: var(--kajal-soft); cursor: default; }
     .reason { display: grid; gap: var(--space-2); padding: var(--space-4); border: 1.5px solid var(--sindoor); border-radius: var(--radius); background: var(--sindoor-wash); }

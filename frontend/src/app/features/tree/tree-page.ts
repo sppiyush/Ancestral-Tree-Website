@@ -105,19 +105,19 @@ const MAX_MATCHES = 8;
     .matches button { width: 100%; min-height: 2.75rem; padding: var(--space-2) var(--space-3); border: 0; background: none; color: inherit; font: inherit; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
     .matches button:hover { background: var(--rice); }
     .matches span { color: var(--kajal-soft); }
-    .frame { display: grid; height: calc(100dvh - 6rem); min-height: 26rem; border-block: 1.5px solid var(--rule); scroll-margin-top: 0; }
+    .frame { display: grid; height: calc(100dvh - 6rem); min-height: 26rem; overflow: hidden; border-radius: var(--radius); background: var(--leaf-wash); scroll-margin-top: 0; }
     app-tree-canvas { height: 100%; min-height: 0; }
-    aside { position: fixed; inset: auto 0 0; z-index: 2; height: 52dvh; padding: 0 var(--space-4) var(--space-5); overflow-y: auto; overscroll-behavior: contain; border-top: 4px double var(--kajal); background: var(--rice); animation: rise 220ms ease-out; }
+    aside { position: fixed; inset: auto 0 0; z-index: 2; height: 52dvh; padding: 0 var(--space-4) var(--space-5); overflow-y: auto; overscroll-behavior: contain; border-radius: 1rem 1rem 0 0; background: var(--paper); animation: rise 220ms ease-out; }
     aside:focus { outline: none; }
     aside:focus-visible { outline: 3px solid var(--leaf); outline-offset: -3px; }
-    .panel-bar { position: sticky; top: 0; z-index: 1; display: flex; gap: var(--space-5); background: var(--rice); }
+    .panel-bar { position: sticky; top: 0; z-index: 1; display: flex; gap: var(--space-5); background: var(--paper); }
     .close { margin-left: auto; }
     app-person-page { gap: var(--space-5); }
     @keyframes rise { from { transform: translateY(40%); opacity: 0; } }
     @media (min-width: 54rem) {
       .frame { height: max(30rem, calc(100dvh - 17rem)); }
       .frame.open { grid-template-columns: minmax(0, 1fr) 25rem; }
-      aside { position: static; height: 100%; min-height: 0; padding-inline: var(--space-5); border-top: 0; border-left: 4px double var(--kajal); animation: none; }
+      aside { position: static; height: 100%; min-height: 0; padding-inline: var(--space-5); border-radius: 0; animation: none; }
     }
   `,
 })

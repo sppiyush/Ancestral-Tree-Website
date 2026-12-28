@@ -35,8 +35,9 @@ export interface ReviewEvent {
   `,
   styles: `
     :host { display: grid; gap: var(--space-3); }
-    ol { margin: 0; padding: 0; list-style: none; border-bottom: 1.5px solid var(--rule); }
-    li { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); padding-block: var(--space-3); border-top: 1.5px solid var(--rule); }
+    ol { margin: 0; padding: 0; list-style: none; }
+    li { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); padding-block: var(--space-3); padding-inline: var(--space-4); border-radius: var(--radius); }
+    li:nth-child(odd) { background: var(--leaf-wash); }
     .when { min-width: 11rem; color: var(--kajal-soft); }
     q { display: block; white-space: pre-line; overflow-wrap: anywhere; }
   `,

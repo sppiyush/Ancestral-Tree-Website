@@ -55,7 +55,7 @@ import { DistrictPicker } from './district-picker';
     section { display: grid; gap: var(--space-4); }
     .narrow { max-width: 36rem; }
     .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
-    .danger { padding-top: var(--space-5); border-top: 1.5px solid var(--rule); }
+    .danger { padding: var(--space-5) var(--space-4); border-radius: var(--radius); background: var(--sindoor-wash); }
     .quiet { color: var(--kajal-soft); overflow-wrap: anywhere; }
   `,
 })

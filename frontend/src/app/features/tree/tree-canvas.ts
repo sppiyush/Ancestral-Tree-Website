@@ -132,7 +132,7 @@ const COMFORTABLE = 0.85;
     .core { stroke: var(--rice); stroke-width: 6; }
     .hatch { stroke: var(--leaf); stroke-width: 3.4; stroke-dasharray: 1.4 4; stroke-linecap: butt !important; }
     text { text-anchor: middle; fill: var(--kajal); }
-    .kind { text-anchor: start; font: 400 14px var(--font-body); paint-order: stroke; stroke: var(--rice); stroke-width: 5px; stroke-linejoin: round; }
+    .kind { text-anchor: start; font: 400 14px var(--font-body); paint-order: stroke; stroke: var(--leaf-wash); stroke-width: 5px; stroke-linejoin: round; }
     .card, .badge { cursor: pointer; }
     .card:focus, .badge:focus { outline: none; }
     .frame { fill: var(--paper); stroke: var(--kajal); stroke-width: 1.4; }

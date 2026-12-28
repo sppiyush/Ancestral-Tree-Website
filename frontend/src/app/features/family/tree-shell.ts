@@ -51,7 +51,7 @@ import { FamilyStore } from './family-store';
   styles: `
     :host { display: grid; gap: var(--space-5); }
     router-outlet { display: none; } /* otherwise it takes a row of the grid */
-    .tree { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-5); padding-bottom: var(--space-3); border-bottom: 4px double var(--kajal); }
+    .tree { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-5); padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--leaf-wash); }
     .name { font: 400 1.35rem/1.4 var(--font-display); overflow-wrap: anywhere; }
     .name a { color: inherit; text-decoration: none; }
     .links { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }

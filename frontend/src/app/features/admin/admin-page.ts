@@ -119,8 +119,9 @@ interface RemovalRequest {
   styles: `
     :host { display: grid; gap: var(--space-6); max-width: 54rem; }
     section, form { display: grid; gap: var(--space-3); }
-    ul { margin: 0; padding: 0; list-style: none; border-bottom: 1.5px solid var(--rule); }
-    li { display: grid; gap: var(--space-3); padding-block: var(--space-3); border-top: 1.5px solid var(--rule); overflow-wrap: anywhere; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    li { display: grid; gap: var(--space-3); padding-block: var(--space-3); padding-inline: var(--space-4); border-radius: var(--radius); overflow-wrap: anywhere; }
+    li:nth-child(odd) { background: var(--leaf-wash); }
     .words { white-space: pre-line; }
     .quiet, .who span { color: var(--kajal-soft); }
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); }

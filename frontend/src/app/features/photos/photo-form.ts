@@ -75,7 +75,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
     .file p { color: var(--kajal-soft); }
     .file .problem { color: var(--sindoor-deep); font-weight: 600; }
     input:focus-visible + label { outline: 3px solid var(--leaf); outline-offset: 2px; }
-    section { display: grid; gap: var(--space-3); justify-items: start; padding-top: var(--space-4); border-top: 1.5px solid var(--rule); }
+    section { display: grid; gap: var(--space-3); justify-items: start; padding: var(--space-4); border-radius: var(--radius); background: var(--sindoor-wash); }
   `,
 })
 export class PhotoForm implements OnInit {

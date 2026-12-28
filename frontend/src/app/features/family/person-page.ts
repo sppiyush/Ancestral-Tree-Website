@@ -180,8 +180,8 @@ import { photoUrl } from '../photos/photo';
     section { display: grid; gap: var(--space-3); }
     h3 { margin-top: var(--space-3); font: 600 1.0625rem/1.4 var(--font-body); }
     ul { display: grid; margin: 0; padding: 0; list-style: none; }
-    li { border-top: 1.5px solid var(--rule); }
-    li:last-child { border-bottom: 1.5px solid var(--rule); }
+    li { padding-inline: var(--space-3); border-radius: var(--radius); }
+    li:nth-child(odd) { background: var(--leaf-wash); }
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); min-height: 3rem; }
     .row a { font-size: 1.15rem; padding-block: var(--space-2); }
     .row button { margin-left: auto; }
