@@ -33,7 +33,7 @@ class EmailCodeSender implements CodeSender {
 			case VERIFY_EMAIL -> "अपने ईमेल की पुष्टि करने";
 			case RESET_PASSWORD -> "नया पासवर्ड चुनने";
 		};
-		send(recipient, code + " is your Vanshavali code", """
+		send(recipient, code + " is your Bihar Family Tree code", """
 				Use this code to %s:
 
 				%s
@@ -54,7 +54,7 @@ class EmailCodeSender implements CodeSender {
 
 	@Override
 	public void sendAlreadyRegistered(String recipient) {
-		send(recipient, "You already have a Vanshavali account", """
+		send(recipient, "You already have a Bihar Family Tree account", """
 				Someone tried to register with this email address, but it already has an account.
 
 				If it was you, log in instead. If you have forgotten your password, choose "Forgot password" on the login page.

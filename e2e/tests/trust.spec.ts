@@ -166,7 +166,7 @@ test('an owner downloads their data and deletes the account', async ({ page, req
   await expectGoodPage(page);
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download my data' }).click();
-  expect((await download).suggestedFilename()).toBe('vanshavali.zip');
+  expect((await download).suggestedFilename()).toBe('bihar-family-tree.zip');
 
   await page.getByRole('button', { name: 'Delete my account…' }).click();
   await page.getByLabel('Enter your password to confirm').fill('not my password');

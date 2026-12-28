@@ -3,9 +3,9 @@
 # Run on the server: bash scripts/backup.sh /path/to/backups
 set -euo pipefail
 umask 077 # backups hold everyone's personal details
-[ $# = 1 ] || { echo "Say where to put backups, such as: bash scripts/backup.sh /var/backups/vanshavali"; exit 1; }
+[ $# = 1 ] || { echo "Say where to put backups, such as: bash scripts/backup.sh /var/backups/bihar-tree"; exit 1; }
 prod="$(dirname "$0")/prod.sh"
-folder="$1/vanshavali-$(date -u +%Y%m%d-%H%M%S)"
+folder="$1/bihar-tree-$(date -u +%Y%m%d-%H%M%S)"
 part="$folder.unfinished"
 mkdir -p "$part"
 # Database first: every photo it mentions is already on disk.

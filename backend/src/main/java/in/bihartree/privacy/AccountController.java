@@ -90,7 +90,7 @@ class AccountController {
 				.writeValueAsBytes(new AccountExport(account.getName(), account.getEmail(), contents));
 
 		response.setContentType("application/zip");
-		response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"vanshavali.zip\"");
+		response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"bihar-family-tree.zip\"");
 		try (ZipOutputStream zip = new ZipOutputStream(response.getOutputStream())) {
 			zip.putNextEntry(new ZipEntry("family.json"));
 			zip.write(data);

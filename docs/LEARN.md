@@ -1,6 +1,6 @@
-# Learn to build software with Vanshavali
+# Learn to build software with Bihar Family Tree
 
-This guide is for you if you are new to coding. It uses one real website, Vanshavali, to teach how software is built, what every file is for, and how developers think.
+This guide is for you if you are new to coding. It uses one real website, Bihar Family Tree, to teach how software is built, what every file is for, and how developers think.
 
 You do not need to understand everything the first time. Nobody does. Read a part, open the real files beside it, change something small, and see what happens.
 
@@ -625,7 +625,7 @@ Make a branch first: `git switch -c practice`. While `start.sh` is running, chan
 |---|---|---|
 | 1 | Change the sentence in the footer, in both languages | `footer.about` in `en.json` and `hi.json` |
 | 2 | Make the corners of every button and field rounder | `--radius` in `styles.scss`. Notice that one line changes the whole site |
-| 3 | Make the word "Vanshavali" in the header a little larger | `.brand` in `app.ts` |
+| 3 | Make the name "Bihar Family Tree" in the header a little larger | `.brand` in `app.ts` |
 | 4 | Add a link to "Find families" on the "Page not found" page | Compare [`not-found.ts`](../frontend/src/app/features/not-found.ts) with how `app.ts` makes links |
 | 5 | On the "Find families" page, show 10 families at a time instead of 30 | The number lives in **two** files. Find both. Why is that a risk? |
 | 6 | Write a unit test: a person born in 1950 who died in 1951 has no problems | Copy a test in `FamilyRulesTests.java` |

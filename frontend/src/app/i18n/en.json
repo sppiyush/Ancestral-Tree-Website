@@ -1,8 +1,8 @@
 {
   "app": {
-    "name": "Vanshavali",
+    "name": "Bihar Family Tree",
     "skip": "Skip to content",
-    "home": "Vanshavali, home page"
+    "home": "Bihar Family Tree, home page"
   },
   "nav": {
     "login": "Log in",
@@ -20,7 +20,7 @@
     "about": "Family trees from every district of Bihar, kept for the generations to come.",
     "links": "More on this site",
     "contact": "Contact us",
-    "rights": "© {{year}} Vanshavali. All rights reserved."
+    "rights": "© {{year}} Bihar Family Tree. All rights reserved."
   },
   "titles": {
     "landing": "Record your family's ancestry",

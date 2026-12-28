@@ -5,7 +5,7 @@ On your computer, every email the site sends normally goes to a test inbox at ht
 ## Turn it on
 
 1. In your Google Account, turn on **2-Step Verification** under Security. App passwords need it.
-2. Open <https://myaccount.google.com/apppasswords>, make one called "Vanshavali" and copy its 16 letters. Some work, school and Advanced Protection accounts do not allow app passwords.
+2. Open <https://myaccount.google.com/apppasswords>, make one called "Bihar Family Tree" and copy its 16 letters. Some work, school and Advanced Protection accounts do not allow app passwords.
 3. In the file `.env` in the project folder, fill in:
 
    ```
