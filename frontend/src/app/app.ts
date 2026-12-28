@@ -34,28 +34,50 @@ import { LanguageService } from './core/language';
       </nav>
     </header>
     <main #content id="content" tabindex="-1"><router-outlet /></main>
-    <footer><a routerLink="/removal-request">{{ 'nav.removal' | transloco }}</a></footer>
+    <footer>
+      <div class="about">
+        <p class="name">{{ 'app.name' | transloco }}</p>
+        <p>{{ 'footer.about' | transloco }}</p>
+      </div>
+      <nav [attr.aria-label]="'footer.links' | transloco">
+        <a routerLink="/families">{{ 'nav.find' | transloco }}</a>
+        <a routerLink="/removal-request">{{ 'nav.removal' | transloco }}</a>
+      </nav>
+      <div>
+        <p>{{ 'footer.contact' | transloco }}</p>
+        <a [href]="'mailto:' + contact">{{ contact }}</a>
+      </div>
+      <p class="rights">{{ 'footer.rights' | transloco: { year } }}</p>
+    </footer>
   `,
   styles: `
     :host { display: block; }
     header, main, footer { width: 100%; max-width: var(--page); margin-inline: auto; padding-inline: var(--space-4); }
     header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-5); padding-block: var(--space-3); }
     .brand { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--kajal); font: 400 1.4rem/1.2 var(--font-display); text-decoration: none; }
-    nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); }
-    nav > a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+    header nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); }
+    header nav > a { display: inline-flex; align-items: center; min-height: 2.75rem; }
     .languages { display: flex; margin-left: auto; }
     .languages button { min-height: 2.75rem; padding: 0 var(--space-3); border: 0; background: none; color: var(--kajal-soft); font: inherit; cursor: pointer; }
     .languages button[aria-pressed='true'] { color: var(--kajal); font-weight: 600; text-decoration: underline double; text-underline-offset: 0.35em; }
     .languages button:last-child { margin-right: calc(-1 * var(--space-3)); }
     main { min-height: calc(100dvh - 4rem); padding-block: var(--space-5) var(--space-7); } /* keeps the footer from jumping while a page loads */
-    footer { padding-block: var(--space-4) var(--space-5); border-top: 1.5px solid var(--rule); }
-    footer a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+    footer { display: grid; gap: var(--space-5); padding-block: var(--space-5); border-top: 4px double var(--kajal); }
+    footer p { margin: 0; }
+    footer nav { display: grid; justify-items: start; align-content: start; }
+    .about { max-width: 24rem; }
+    .name { font: 400 1.4rem/1.4 var(--font-display); }
+    .rights { padding-top: var(--space-4); border-top: 1.5px solid var(--rule); color: var(--kajal-soft); }
+    footer a { display: inline-flex; align-items: center; min-height: 2.75rem; overflow-wrap: anywhere; }
     .skip { position: absolute; left: var(--space-4); top: -5rem; z-index: 1; padding: var(--space-3) var(--space-4); background: var(--kajal); color: var(--paper); }
     .skip:focus { top: var(--space-2); }
+    @media (min-width: 48rem) { footer { grid-template-columns: 1.4fr 1fr 1fr; } .rights { grid-column: 1 / -1; } }
     @media (min-width: 54rem) { .languages button:last-child { margin-right: 0; } header, main, footer { padding-inline: var(--space-5); } main { padding-block-start: var(--space-6); } }
   `,
 })
 export class App {
+  protected readonly contact = 'piyushpkcorp@gmail.com';
+  protected readonly year = new Date().getFullYear();
   protected readonly auth = inject(AuthService);
   protected readonly language = inject(LanguageService);
   private readonly router = inject(Router);

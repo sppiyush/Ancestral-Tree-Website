@@ -43,7 +43,8 @@ test('a visitor finds shared families by district, sub-district and village', as
 
   const visitor = await open();
   await visitor.goto('/');
-  await visitor.getByRole('link', { name: 'Find families' }).click();
+  await visitor.getByRole('contentinfo').getByText('All rights reserved').waitFor();
+  await visitor.getByRole('banner').getByRole('link', { name: 'Find families' }).click();
   const district = visitor.getByLabel('District', { exact: true });
   const block = visitor.getByLabel('Sub-district (block)');
   const village = visitor.getByLabel('Village or town');

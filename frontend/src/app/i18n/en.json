@@ -16,6 +16,12 @@
     "find": "Find families",
     "removal": "Ask us to remove your details"
   },
+  "footer": {
+    "about": "Family trees from every district of Bihar, kept for the generations to come.",
+    "links": "More on this site",
+    "contact": "Contact us",
+    "rights": "© {{year}} Vanshavali. All rights reserved."
+  },
   "titles": {
     "landing": "Record your family's ancestry",
     "register": "Create an account",
