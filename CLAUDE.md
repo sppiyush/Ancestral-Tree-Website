@@ -2,6 +2,7 @@
 
 A website where families from Bihar's 38 districts record their ancestral tree and view it as an interactive drawing.
 
+- `README.md`: the GitHub front page. Its screenshots in `docs/images` show invented families only.
 - `PROMPT.md`: product brief. It decides what we build.
 - `docs/PLAN.md`: schema, API, pages, layout approach, risks. Update it when a decision changes.
 - `docs/GMAIL.md`: sending real emails from a development computer.

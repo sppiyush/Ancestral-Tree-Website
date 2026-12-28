@@ -695,6 +695,7 @@ Paths in each table start from the folder in its heading.
 
 | File | What it is for |
 |---|---|
+| [`README.md`](../README.md) | The front page on GitHub: what this is and how to start it. Its pictures are in `docs/images/` |
 | [`PROMPT.md`](../PROMPT.md) | The original brief: what the site must do |
 | [`CLAUDE.md`](../CLAUDE.md) | The project's rules and commands, short. Read it before your first change |
 | [`docs/PLAN.md`](PLAN.md) | How it is designed and why |
