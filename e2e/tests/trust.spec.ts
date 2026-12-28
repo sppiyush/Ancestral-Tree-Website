@@ -1,6 +1,8 @@
 import { Browser, Page, expect, test } from '@playwright/test';
 import { appoint, session } from '../../scripts/dev-client.mjs';
-import { PASSWORD, expectGoodPage, newEmail, register } from './helpers';
+import { PASSWORD, expectGoodPage, newEmail, register, unshareTrees } from './helpers';
+
+test.afterEach(({ page }) => unshareTrees(page));
 
 /** The API as the account signed in on this page. */
 async function api(page: Page, method: string, path: string, data?: object) {

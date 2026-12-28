@@ -39,3 +39,15 @@ export async function expectGoodPage(page: Page) {
     .analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
 }
+
+/** Takes this account's trees off the public "Find families" page, so test families do not fill the local site. */
+export async function unshareTrees(page: Page) {
+  const mine = await page.request.get('/api/trees');
+  if (!mine.ok()) return; // logged out, or the account was deleted
+  const token = (await page.context().cookies()).find((cookie) => cookie.name === 'XSRF-TOKEN')?.value ?? '';
+  for (const tree of (await mine.json()) as { id: number; visibility: string }[]) {
+    if (tree.visibility === 'PRIVATE') continue;
+    const response = await page.request.put(`/api/trees/${tree.id}/visibility`, { data: { visibility: 'PRIVATE' }, headers: { 'X-XSRF-TOKEN': token } });
+    expect(response.ok()).toBe(true);
+  }
+}

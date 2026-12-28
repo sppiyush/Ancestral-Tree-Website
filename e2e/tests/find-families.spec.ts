@@ -1,7 +1,9 @@
 import { APIRequestContext, Page, expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { appoint, session } from '../../scripts/dev-client.mjs';
-import { expectGoodPage, newEmail, register } from './helpers';
+import { expectGoodPage, newEmail, register, unshareTrees } from './helpers';
+
+test.afterEach(({ page }) => unshareTrees(page));
 
 async function api(page: Page, method: string, path: string, data?: object) {
   const token = (await page.context().cookies()).find((cookie) => cookie.name === 'XSRF-TOKEN')?.value ?? '';
