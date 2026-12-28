@@ -72,7 +72,7 @@ import { Motif } from './shared/motif';
     header nav > .main-action:hover { background: var(--sindoor-deep); color: var(--paper); text-decoration: none; }
     .languages { display: flex; margin-left: auto; }
     .languages button { min-height: 2.75rem; padding: 0 var(--space-2); border: 0; background: none; color: var(--kajal-soft); font: inherit; cursor: pointer; }
-    .languages button[aria-pressed='true'] { color: var(--kajal); font-weight: 600; text-decoration: underline double; text-underline-offset: 0.35em; }
+    .languages button[aria-pressed='true'] { color: var(--sindoor); font-weight: 600; }
     .languages button:last-child { margin-right: calc(-1 * var(--space-2)); }
     main { min-height: calc(100dvh - 4rem); padding-block: var(--space-5) var(--space-7); } /* keeps the footer from jumping while a page loads */
     footer { display: grid; gap: var(--space-5); padding-block: var(--space-6); background: var(--kajal); color: var(--rice); }
